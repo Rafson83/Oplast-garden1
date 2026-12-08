@@ -1,4 +1,4 @@
-import { Partner } from '../types/partners';
+import { Partner, DistributorClient } from '../types/partners';
 
 export const PARTNERS: Partner[] = [
   // Kujawsko-Pomorskie (Local to factory)
@@ -7,6 +7,9 @@ export const PARTNERS: Partner[] = [
     name: 'Centrum Brukarskie & Ogród "BRUK-ART"',
     type: 'paving_depot',
     badge: 'Magazyn Regionalny Kujawy',
+    tagline: 'Kompleksowe nawierzchnie, kratki Oplast i kruszywa od ręki',
+    aboutBusiness: 'Od ponad 14 lat zaopatrujemy inwestorów indywidualnych oraz firmy brukarskie z Włocławka, Lipna, Bobrownik i całego powiatu. Na miejscu posiadamy ekspozycję kratek Oplast H30/H40/H50, kruszywa płukane 8–16 mm oraz własny transport HDS.',
+    specialOffer: 'Promocja dla klientów z Oplast Garden: przy zakupie min. 40 m² kratek H40 — transport HDS do 25 km w cenie!',
     address: {
       street: 'ul. Toruńska 182',
       postalCode: '87-800',
@@ -425,4 +428,90 @@ export const VOIVODESHIPS = [
   { id: 'lubelskie', label: 'Lubelskie' },
   { id: 'podkarpackie', label: 'Podkarpackie' },
   { id: 'zachodniopomorskie', label: 'Zachodniopomorskie' },
+];
+
+export const INITIAL_DISTRIBUTOR_CLIENTS: DistributorClient[] = [
+  {
+    id: 'dlead-101',
+    partnerId: 'partner-wloclawek-1',
+    customerName: 'Tomasz Zieliński',
+    phone: '+48 604 218 930',
+    email: 't.zielinski@domowyogrod.pl',
+    city: 'Włocławek',
+    postalCode: '87-800',
+    requestedProduct: 'Kratka Parkingowa Oplast H40',
+    estimatedQuantity: '65 m² (~300 szt.) + obrzeża 36 mb',
+    message: 'Potrzebuję kratek na podjazd przed domem pod dwa auta osobowe oraz grys granitowy 8-16 mm. Czy macie od ręki z transportem HDS?',
+    source: 'auto_nearest',
+    matchReason: 'System Oplast dopasował Twój punkt jako najbliższy dla lokalizacji: 87-800 Włocławek',
+    status: 'new_lead',
+    estimatedValuePln: 3650,
+    nextFollowUpDate: new Date(Date.now() + 86400000).toISOString().split('T')[0],
+    createdAt: new Date(Date.now() - 3 * 3600 * 1000).toISOString(),
+    notes: [
+      {
+        id: 'dn-1',
+        date: new Date(Date.now() - 3 * 3600 * 1000).toISOString(),
+        type: 'system',
+        text: 'Nowe zapytanie detaliczne z portalu Oplast Garden — automatycznie przypisane jako najbliższy partner (Włocławek).',
+      },
+    ],
+  },
+  {
+    id: 'dlead-102',
+    partnerId: 'partner-wloclawek-1',
+    customerName: 'Karolina Nowakowska',
+    phone: '+48 512 883 104',
+    email: 'karolina.nowakowska@gmail.com',
+    city: 'Lipno',
+    postalCode: '87-600',
+    requestedProduct: 'Kratka Ogrodowa Oplast H30 + Kotwy 24 cm',
+    estimatedQuantity: '35 m² + 2 paczki kotew 24 cm',
+    message: 'Chciałabym zabezpieczyć skarpę za domem i ścieżkę do altany. Proszę o wycenę z odbiorem własnym w sobotę.',
+    source: 'auto_nearest',
+    matchReason: 'Najbliższy autoryzowany partner dla lokalizacji: 87-600 Lipno (punkt 87-800 Włocławek)',
+    status: 'contacted',
+    estimatedValuePln: 1790,
+    nextFollowUpDate: new Date(Date.now() + 2 * 86400000).toISOString().split('T')[0],
+    createdAt: new Date(Date.now() - 26 * 3600 * 1000).toISOString(),
+    notes: [
+      {
+        id: 'dn-2',
+        date: new Date(Date.now() - 26 * 3600 * 1000).toISOString(),
+        type: 'system',
+        text: 'Automatycznie dodano jako potencjalnego klienta z zapytania detalicznego (Lipno 87-600).',
+      },
+      {
+        id: 'dn-3',
+        date: new Date(Date.now() - 18 * 3600 * 1000).toISOString(),
+        type: 'call',
+        text: 'Rozmowa tel. — klientka potwierdziła kolor zielony, czeka na wycenę SMS na 160 szt. H30.',
+      },
+    ],
+  },
+  {
+    id: 'dlead-103',
+    partnerId: 'partner-wloclawek-1',
+    customerName: 'Marek Kowalczyk (Usługi Ogrodnicze)',
+    phone: '+48 691 440 212',
+    email: 'marek@ogrody-kujawy.pl',
+    city: 'Bobrowniki',
+    postalCode: '87-617',
+    requestedProduct: 'Obrzeże Ogrodowe Oplast Eko-Bord 58',
+    estimatedQuantity: '120 mb + 10 paczek kotew 18 cm',
+    message: 'Stały wykonawca — zapytanie z wizytówki BRUK-ART o dostępność na poniedziałek rano.',
+    source: 'direct_card',
+    matchReason: 'Bezpośrednie zapytanie z Twojej wizytówki w katalogu partnerów Oplast',
+    status: 'quote_sent',
+    estimatedValuePln: 1450,
+    createdAt: new Date(Date.now() - 3 * 86400000).toISOString(),
+    notes: [
+      {
+        id: 'dn-4',
+        date: new Date(Date.now() - 2 * 86400000).toISOString(),
+        type: 'quote',
+        text: 'Wysłano ofertę z rabatem wykonawczym 8%. Odbiór busem w poniedziałek o 8:00.',
+      },
+    ],
+  },
 ];

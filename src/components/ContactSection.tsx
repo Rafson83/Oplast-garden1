@@ -7,56 +7,85 @@ import {
   Send, 
   Check, 
   MessageSquare,
-  Truck
+  Truck,
+  Store,
+  Building2
 } from 'lucide-react';
 import { useShop } from '../context/ShopContext';
 import { useLanguage } from '../context/LanguageContext';
+import { Partner } from '../types/partners';
 
 export const ContactSection: React.FC = () => {
-  const { addB2BInquiry, setIsPrivacyPolicyOpen } = useShop();
+  const { addB2BInquiry, submitRetailInquiry, isB2BMode, setIsPrivacyPolicyOpen } = useShop();
   const { t } = useLanguage();
 
+  const [inquiryMode, setInquiryMode] = useState<'retail' | 'b2b'>(isB2BMode ? 'b2b' : 'retail');
   const [name, setName] = useState('');
   const [email, setEmail] = useState('');
   const [phone, setPhone] = useState('');
+  const [city, setCity] = useState('');
+  const [postalCode, setPostalCode] = useState('');
   const [subject, setSubject] = useState('');
   const [message, setMessage] = useState('');
   const [rodoConsent, setRodoConsent] = useState(false);
   const [isSent, setIsSent] = useState(false);
+  const [matchedPartnerInfo, setMatchedPartnerInfo] = useState<{ partner: Partner; reason?: string } | null>(null);
 
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
     if (!name || !email || !message) return;
 
-    addB2BInquiry({
-      companyName: name,
-      nip: '',
-      contactPerson: name,
-      phone: phone || '-',
-      email,
-      city: 'Wiadomość z formularza kontaktowego',
-      postalCode: '',
-      investmentType: subject || 'Zapytanie ogólne',
-      estimatedM2: 0,
-      preferredProduct: 'Kontakt bezpośredni',
-      requiresTransport: false,
-      notes: message,
-    });
+    if (inquiryMode === 'retail') {
+      const result = submitRetailInquiry({
+        customerName: name,
+        phone: phone || '-',
+        email,
+        city: city || undefined,
+        postalCode: postalCode || undefined,
+        requestedProduct: subject || 'Kratka Parkingowa Oplast H40 / Zapytanie detaliczne',
+        estimatedQuantity: 'Z formularza kontaktowego',
+        message,
+      });
+      setMatchedPartnerInfo(
+        result.matchedPartner
+          ? { partner: result.matchedPartner, reason: result.matchReason }
+          : null
+      );
+    } else {
+      setMatchedPartnerInfo(null);
+      addB2BInquiry({
+        companyName: name,
+        nip: '',
+        contactPerson: name,
+        phone: phone || '-',
+        email,
+        city: city || 'Wiadomość z formularza kontaktowego',
+        postalCode: postalCode || '',
+        investmentType: subject || 'Zapytanie ogólne B2B',
+        estimatedM2: 0,
+        preferredProduct: 'Kontakt bezpośredni',
+        requiresTransport: false,
+        notes: message,
+      });
+    }
 
     setIsSent(true);
     setTimeout(() => {
       setIsSent(false);
+      setMatchedPartnerInfo(null);
       setName('');
       setEmail('');
       setPhone('');
+      setCity('');
+      setPostalCode('');
       setSubject('');
       setMessage('');
       setRodoConsent(false);
-    }, 5000);
+    }, 8000);
   };
 
   return (
-    <section id="kontakt" className="py-20 bg-slate-100 border-b border-slate-200">
+    <section id="kontakt" className="py-20 bg-slate-100 border-b border-slate-200 scroll-mt-24">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 md:px-8 lg:px-10 xl:px-12 space-y-12">
         
         {/* Header */}
@@ -74,10 +103,10 @@ export const ContactSection: React.FC = () => {
         </div>
 
         {/* Contact Cards & Form Grid */}
-        <div className="grid lg:grid-cols-12 gap-8">
+        <div className="grid grid-cols-1 lg:grid-cols-12 gap-8">
           
           {/* Left Info Columns */}
-          <div className="lg:col-span-5 space-y-4">
+          <div className="lg:col-span-5 min-w-0 space-y-4">
             
             <div className="p-6 bg-white rounded-2xl border border-slate-200/90 shadow-sm space-y-4">
               <div className="flex items-center gap-3 border-b border-slate-100 pb-3">
@@ -156,7 +185,7 @@ export const ContactSection: React.FC = () => {
           </div>
 
           {/* Right Fast Message Form */}
-          <div className="lg:col-span-7 bg-white p-6 sm:p-8 rounded-3xl border border-slate-200/90 shadow-sm flex flex-col justify-between">
+          <div className="lg:col-span-7 min-w-0 bg-white p-4 sm:p-8 rounded-3xl border border-slate-200/90 shadow-sm flex flex-col justify-between">
             <div>
               <div className="flex items-center gap-2 text-slate-900 font-bold font-heading text-lg mb-1">
                 <MessageSquare className="w-5 h-5 text-emerald-600" />
@@ -167,7 +196,7 @@ export const ContactSection: React.FC = () => {
               </p>
 
               {isSent ? (
-                <div className="p-8 text-center bg-emerald-50 rounded-2xl border border-emerald-200 space-y-2">
+                <div className="p-6 text-center bg-emerald-50 rounded-2xl border border-emerald-200 space-y-3">
                   <div className="w-12 h-12 bg-emerald-100 text-emerald-600 rounded-full flex items-center justify-center mx-auto">
                     <Check className="w-6 h-6" />
                   </div>
@@ -175,9 +204,54 @@ export const ContactSection: React.FC = () => {
                   <p className="text-xs text-slate-600">
                     {t.contact.formSentDesc}
                   </p>
+                  {matchedPartnerInfo && (
+                    <div className="mt-3 p-4 rounded-xl bg-white border border-emerald-300 text-left space-y-1.5 shadow-xs">
+                      <p className="text-[11px] font-extrabold uppercase tracking-wider text-emerald-700 flex items-center gap-1.5">
+                        <Store className="w-3.5 h-3.5" />
+                        <span>Przypisano do najbliższego partnera Oplast:</span>
+                      </p>
+                      <p className="text-sm font-extrabold text-slate-900">
+                        {matchedPartnerInfo.partner.name}
+                      </p>
+                      <p className="text-xs text-slate-600">
+                        {matchedPartnerInfo.partner.address.street}, {matchedPartnerInfo.partner.address.postalCode} {matchedPartnerInfo.partner.address.city} • tel. <strong>{matchedPartnerInfo.partner.phone}</strong>
+                      </p>
+                      <p className="text-[11px] text-emerald-800 font-medium">
+                        Twoje zapytanie zostało automatycznie dodane do strefy CRM tego dystrybutora, aby mógł szybko przygotować ofertę i odbiór.
+                      </p>
+                    </div>
+                  )}
                 </div>
               ) : (
                 <form onSubmit={handleSubmit} className="space-y-4 text-xs">
+                  {/* Retail Nearest Partner vs Factory B2B selector */}
+                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-1.5 p-1 rounded-xl bg-slate-100 border border-slate-200">
+                    <button
+                      type="button"
+                      onClick={() => setInquiryMode('retail')}
+                      className={`flex items-center justify-center gap-1.5 py-2 px-2.5 rounded-lg text-xs font-bold transition-all cursor-pointer ${
+                        inquiryMode === 'retail'
+                          ? 'bg-emerald-600 text-white shadow-xs'
+                          : 'text-slate-600 hover:text-slate-900'
+                      }`}
+                    >
+                      <Store className="w-3.5 h-3.5" />
+                      <span>Detal (Najbliższy partner)</span>
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => setInquiryMode('b2b')}
+                      className={`flex items-center justify-center gap-1.5 py-2 px-2.5 rounded-lg text-xs font-bold transition-all cursor-pointer ${
+                        inquiryMode === 'b2b'
+                          ? 'bg-slate-900 text-white shadow-xs'
+                          : 'text-slate-600 hover:text-slate-900'
+                      }`}
+                    >
+                      <Building2 className="w-3.5 h-3.5" />
+                      <span>Hurt / Fabryka B2B</span>
+                    </button>
+                  </div>
+
                   <div className="grid sm:grid-cols-2 gap-3">
                     <div>
                       <label className="font-bold text-slate-700 block mb-1">{t.contact.formName} *</label>
@@ -197,6 +271,29 @@ export const ContactSection: React.FC = () => {
                         value={phone}
                         onChange={e => setPhone(e.target.value)}
                         placeholder="+48 500 000 000"
+                        className="w-full px-3 py-2 bg-slate-50 border border-slate-300 rounded-lg text-slate-800 text-xs focus:ring-2 focus:ring-emerald-500 focus:outline-hidden"
+                      />
+                    </div>
+                  </div>
+
+                  <div className="grid sm:grid-cols-2 gap-3">
+                    <div>
+                      <label className="font-bold text-slate-700 block mb-1">Miejscowość {inquiryMode === 'retail' ? '(do doboru najbliższego partnera)' : ''}</label>
+                      <input
+                        type="text"
+                        value={city}
+                        onChange={e => setCity(e.target.value)}
+                        placeholder="np. Włocławek, Toruń, Warszawa..."
+                        className="w-full px-3 py-2 bg-slate-50 border border-slate-300 rounded-lg text-slate-800 text-xs focus:ring-2 focus:ring-emerald-500 focus:outline-hidden"
+                      />
+                    </div>
+                    <div>
+                      <label className="font-bold text-slate-700 block mb-1">Kod pocztowy</label>
+                      <input
+                        type="text"
+                        value={postalCode}
+                        onChange={e => setPostalCode(e.target.value)}
+                        placeholder="np. 87-800"
                         className="w-full px-3 py-2 bg-slate-50 border border-slate-300 rounded-lg text-slate-800 text-xs focus:ring-2 focus:ring-emerald-500 focus:outline-hidden"
                       />
                     </div>

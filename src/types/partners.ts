@@ -5,6 +5,10 @@ export interface Partner {
   name: string;
   type: PartnerType;
   badge?: string;
+  avatarUrl?: string;
+  tagline?: string;
+  aboutBusiness?: string;
+  specialOffer?: string;
   address: {
     street: string;
     postalCode: string;
@@ -32,12 +36,45 @@ export interface PartnerInquiry {
   customerName: string;
   phone: string;
   email: string;
+  customerCity?: string;
+  customerPostalCode?: string;
   requestedProduct: string;
   estimatedQuantity: string;
   message: string;
   createdAt: string;
   status?: 'new' | 'in_progress' | 'completed';
   notes?: string;
+  source?: 'auto_nearest' | 'direct_card';
+  matchReason?: string;
+}
+
+export type DistributorLeadStatus = 'new_lead' | 'contacted' | 'quote_sent' | 'won' | 'lost';
+
+export interface DistributorLeadNote {
+  id: string;
+  date: string;
+  type: 'call' | 'email' | 'meeting' | 'quote' | 'system' | 'note';
+  text: string;
+}
+
+export interface DistributorClient {
+  id: string;
+  partnerId: string;
+  customerName: string;
+  phone: string;
+  email: string;
+  city?: string;
+  postalCode?: string;
+  requestedProduct: string;
+  estimatedQuantity: string;
+  message: string;
+  source: 'auto_nearest' | 'direct_card' | 'manual';
+  matchReason?: string;
+  status: DistributorLeadStatus;
+  estimatedValuePln?: number;
+  nextFollowUpDate?: string;
+  createdAt: string;
+  notes: DistributorLeadNote[];
 }
 
 export interface ClientContactLog {
@@ -111,5 +148,6 @@ export interface PartnerUser {
   partnerId?: string;
   repId?: string;
   region?: string;
+  avatarUrl?: string;
 }
 

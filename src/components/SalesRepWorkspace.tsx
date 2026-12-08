@@ -430,45 +430,45 @@ export const SalesRepWorkspace: React.FC = () => {
   };
 
   return (
-    <div className="bg-slate-50 min-h-screen pb-16 pt-2 sm:pt-4">
+    <div className="min-w-0 w-full pb-12">
       {/* Top Bar / Header */}
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 mb-6">
-        <div className="bg-white rounded-3xl p-5 sm:p-7 shadow-sm border border-slate-200">
-          <div className="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-5">
-            <div>
-              <div className="flex items-center gap-2.5 mb-2">
+      <div className="mb-6">
+        <div className="bg-white rounded-3xl p-4 sm:p-6 shadow-sm border border-slate-200">
+          <div className="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-4">
+            <div className="min-w-0">
+              <div className="flex flex-wrap items-center gap-2 mb-2">
                 <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-bold bg-emerald-100 text-emerald-800">
-                  <Briefcase className="w-3.5 h-3.5" />
-                  Strefa Przedstawiciela Handlowego & CRM
+                  <Briefcase className="w-3.5 h-3.5 shrink-0" />
+                  <span>Strefa Handlowca & CRM</span>
                 </span>
                 {partnerUser?.role === 'admin' ? (
                   <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[11px] font-semibold bg-indigo-100 text-indigo-800">
-                    <ShieldCheck className="w-3 h-3" />
-                    Profil Administracyjny (Wszystkie Regiony)
+                    <ShieldCheck className="w-3 h-3 shrink-0" />
+                    <span>Dyrektor Sprzedaży (Wszystkie Regiony)</span>
                   </span>
                 ) : (
                   <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[11px] font-semibold bg-emerald-50 text-emerald-700 border border-emerald-200">
-                    <UserCheck className="w-3 h-3" />
-                    {activeRep?.region || 'Przedstawiciel Terenowy'}
+                    <UserCheck className="w-3 h-3 shrink-0" />
+                    <span>{activeRep?.region || 'Przedstawiciel Terenowy'}</span>
                   </span>
                 )}
               </div>
-              <h1 className="text-2xl sm:text-3xl font-black text-slate-900 font-heading">
+              <h1 className="text-xl sm:text-3xl font-black text-slate-900 font-heading break-words">
                 {partnerUser?.name || 'Michał Kaczmarek'}
               </h1>
-              <p className="text-slate-500 text-sm mt-0.5">
+              <p className="text-slate-500 text-xs sm:text-sm mt-0.5">
                 Panel zarządzania portfelem klientów Oplast, ofertowania i relacji handlowych.
               </p>
             </div>
 
             {/* Rep Selector (for Admin or Switching Views) */}
-            <div className="flex flex-wrap items-center gap-3">
-              <div className="bg-slate-100 p-1.5 rounded-2xl flex items-center gap-2 border border-slate-200">
-                <span className="text-xs font-bold text-slate-600 pl-2 hidden sm:inline">Handlowiec:</span>
+            <div className="flex flex-wrap items-center gap-2.5 w-full lg:w-auto">
+              <div className="bg-slate-100 p-1.5 rounded-2xl flex items-center gap-2 border border-slate-200 w-full sm:w-auto min-w-0">
+                <span className="text-xs font-bold text-slate-600 pl-2 hidden sm:inline shrink-0">Handlowiec:</span>
                 <select
                   value={activeRepFilter}
                   onChange={(e) => setActiveRepFilter(e.target.value)}
-                  className="bg-white text-xs sm:text-sm font-semibold text-slate-800 py-1.5 px-3 rounded-xl border border-slate-300 focus:outline-hidden focus:ring-2 focus:ring-emerald-500 cursor-pointer"
+                  className="bg-white text-xs sm:text-sm font-semibold text-slate-800 py-1.5 px-3 rounded-xl border border-slate-300 focus:outline-hidden focus:ring-2 focus:ring-emerald-500 cursor-pointer w-full sm:w-auto max-w-full min-w-0"
                 >
                   <option value="all">Wszyscy handlowcy (Cała Polska)</option>
                   {salesReps.map(rep => (
@@ -609,7 +609,7 @@ export const SalesRepWorkspace: React.FC = () => {
       </div>
 
       {/* Main Content Area */}
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+      <div className="min-w-0 w-full">
         
         {/* ======================================================== */}
         {/* TAB 1: DASHBOARD & SMART ALERTS                          */}

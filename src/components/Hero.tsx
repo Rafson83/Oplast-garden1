@@ -23,14 +23,14 @@ export const Hero: React.FC = () => {
       <div className="absolute top-1/2 -left-40 w-96 h-96 bg-green-200/30 rounded-full blur-3xl pointer-events-none" />
 
       <div className="relative max-w-7xl mx-auto px-4 sm:px-6 md:px-8 lg:px-10 xl:px-12">
-        <div className="grid lg:grid-cols-12 gap-8 lg:gap-10 xl:gap-12 items-center">
+        <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-10 xl:gap-12 items-center">
           
           {/* Main Hero Text */}
-          <div className="lg:col-span-7 space-y-6 text-center lg:text-left">
+          <div className="lg:col-span-7 min-w-0 space-y-6 text-center lg:text-left">
             
-            <div className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-emerald-100/80 border border-emerald-300 text-emerald-900 text-xs sm:text-sm font-bold shadow-xs">
-              <Sparkles className="w-4 h-4 text-emerald-700" />
-              <span>{t.hero.badge}</span>
+            <div className="inline-flex flex-wrap items-center justify-center gap-2 px-3 py-1.5 rounded-2xl sm:rounded-full bg-emerald-100/80 border border-emerald-300 text-emerald-900 text-xs sm:text-sm font-bold shadow-xs max-w-full">
+              <Sparkles className="w-4 h-4 text-emerald-700 shrink-0" />
+              <span className="break-words">{t.hero.badge}</span>
             </div>
 
             <h1 className="text-3xl sm:text-4xl lg:text-5xl xl:text-6xl font-extrabold tracking-tight font-heading leading-tight text-slate-900">
@@ -83,22 +83,22 @@ export const Hero: React.FC = () => {
           </div>
 
           {/* Right Hero Side - Interactive B2B/B2C Advantage Card */}
-          <div className="lg:col-span-5">
-            <div className="relative bg-white/95 border border-slate-200/90 rounded-3xl p-6 sm:p-7 shadow-xl shadow-slate-200/60 backdrop-blur-md">
+          <div className="lg:col-span-5 min-w-0">
+            <div className="relative bg-white border border-slate-200/90 rounded-3xl p-4 sm:p-7 shadow-xl shadow-slate-200/60">
               
               {/* Header inside card */}
-              <div className="flex items-center justify-between border-b border-slate-100 pb-4 mb-5">
-                <div>
+              <div className="flex flex-wrap items-center justify-between gap-2 border-b border-slate-100 pb-4 mb-5">
+                <div className="min-w-0">
                   <span className="text-xs uppercase font-extrabold tracking-wider text-emerald-700">
                     {isB2BMode ? t.hero.zoneBusiness : t.hero.zoneRetail}
                   </span>
-                  <h3 className="text-lg font-bold text-slate-900 font-heading">
+                  <h3 className="text-base sm:text-lg font-bold text-slate-900 font-heading">
                     {isB2BMode ? t.hero.b2bOfferTitle : t.hero.b2cOfferTitle}
                   </h3>
                 </div>
                 <button
                   onClick={() => setIsB2BMode(!isB2BMode)}
-                  className="text-xs font-bold px-3 py-1 rounded-lg bg-emerald-50 text-emerald-800 border border-emerald-200 hover:bg-emerald-100 transition-colors cursor-pointer"
+                  className="text-xs font-bold px-3 py-1.5 rounded-lg bg-emerald-50 text-emerald-800 border border-emerald-200 hover:bg-emerald-100 transition-colors cursor-pointer shrink-0"
                 >
                   {isB2BMode ? t.hero.switchToRetail : t.hero.switchToWholesale}
                 </button>
@@ -166,21 +166,21 @@ export const Hero: React.FC = () => {
                     </p>
                   </div>
 
-                  <div className="grid grid-cols-3 gap-2 text-center">
-                    <div className="p-2.5 rounded-xl bg-slate-50 border border-slate-200">
-                      <p className="text-[10px] text-slate-500 uppercase font-bold">H30 Garden</p>
-                      <p className="text-sm font-extrabold text-emerald-700 mt-0.5">160 t/m²</p>
-                      <p className="text-[10px] text-slate-500">Ścieżki & Ogród</p>
+                  <div className="grid grid-cols-3 gap-1.5 sm:gap-2 text-center">
+                    <div className="p-2 sm:p-2.5 rounded-xl bg-slate-50 border border-slate-200 min-w-0">
+                      <p className="text-[10px] text-slate-500 uppercase font-bold truncate">H30 Garden</p>
+                      <p className="text-xs sm:text-sm font-extrabold text-emerald-700 mt-0.5">160 t/m²</p>
+                      <p className="text-[9px] sm:text-[10px] text-slate-500 leading-tight">Ścieżki & Ogród</p>
                     </div>
-                    <div className="p-2.5 rounded-xl bg-emerald-50/70 border border-emerald-300 ring-1 ring-emerald-500/30">
-                      <p className="text-[10px] text-emerald-800 uppercase font-bold">H40 Auto</p>
-                      <p className="text-sm font-extrabold text-slate-900 mt-0.5">250 t/m²</p>
-                      <p className="text-[10px] text-slate-600">Podjazdy & Auta</p>
+                    <div className="p-2 sm:p-2.5 rounded-xl bg-emerald-50/70 border border-emerald-300 ring-1 ring-emerald-500/30 min-w-0">
+                      <p className="text-[10px] text-emerald-800 uppercase font-bold truncate">H40 Auto</p>
+                      <p className="text-xs sm:text-sm font-extrabold text-slate-900 mt-0.5">250 t/m²</p>
+                      <p className="text-[9px] sm:text-[10px] text-slate-600 leading-tight">Podjazdy & Auta</p>
                     </div>
-                    <div className="p-2.5 rounded-xl bg-slate-50 border border-slate-200">
-                      <p className="text-[10px] text-slate-500 uppercase font-bold">H50 Heavy</p>
-                      <p className="text-sm font-extrabold text-emerald-700 mt-0.5">450 t/m²</p>
-                      <p className="text-[10px] text-slate-500">TIR & Wozy Straż.</p>
+                    <div className="p-2 sm:p-2.5 rounded-xl bg-slate-50 border border-slate-200 min-w-0">
+                      <p className="text-[10px] text-slate-500 uppercase font-bold truncate">H50 Heavy</p>
+                      <p className="text-xs sm:text-sm font-extrabold text-emerald-700 mt-0.5">450 t/m²</p>
+                      <p className="text-[9px] sm:text-[10px] text-slate-500 leading-tight">TIR & Straż</p>
                     </div>
                   </div>
 

@@ -76,7 +76,7 @@ export const PartnersDirectory: React.FC = () => {
 
       return true;
     });
-  }, [selectedVoivodeship, selectedType, partnerProductFilter, searchTerm]);
+  }, [partnersList, selectedVoivodeship, selectedType, partnerProductFilter, searchTerm]);
 
   const handleOpenInquiry = (partner: Partner) => {
     setSelectedPartner(partner);
@@ -325,10 +325,36 @@ export const PartnersDirectory: React.FC = () => {
                         )}
                       </div>
 
-                      {/* Partner Name */}
-                      <h3 className="text-lg font-bold text-slate-900 font-heading leading-snug group-hover:text-emerald-700 transition-colors">
-                        {partner.name}
-                      </h3>
+                      {/* Partner Avatar + Name + Tagline */}
+                      <div className="flex items-start gap-3">
+                        {partner.avatarUrl ? (
+                          <img
+                            src={partner.avatarUrl}
+                            alt={partner.name}
+                            className="w-12 h-12 rounded-2xl object-cover border border-emerald-200 shadow-xs shrink-0 bg-white"
+                          />
+                        ) : (
+                          <div className="w-12 h-12 rounded-2xl bg-gradient-to-br from-emerald-600 to-green-700 text-white font-extrabold text-sm font-heading flex items-center justify-center shrink-0 shadow-xs">
+                            {partner.name
+                              .replace(/["'„”]/g, '')
+                              .split(/\s+/)
+                              .slice(0, 2)
+                              .map((w) => w[0])
+                              .join('')
+                              .toUpperCase()}
+                          </div>
+                        )}
+                        <div className="min-w-0">
+                          <h3 className="text-base sm:text-lg font-bold text-slate-900 font-heading leading-snug group-hover:text-emerald-700 transition-colors">
+                            {partner.name}
+                          </h3>
+                          {partner.tagline && (
+                            <p className="text-xs font-medium text-emerald-700 mt-0.5 leading-snug">
+                              {partner.tagline}
+                            </p>
+                          )}
+                        </div>
+                      </div>
 
                       {/* Address */}
                       <div className="mt-2.5 flex items-start gap-2 text-xs text-slate-600">
@@ -344,6 +370,18 @@ export const PartnersDirectory: React.FC = () => {
 
                     {/* Card Content & Details */}
                     <div className="p-5 space-y-4">
+                      {partner.specialOffer && (
+                        <div className="p-3 rounded-xl bg-amber-50 border border-amber-200 text-amber-950 text-xs font-bold flex items-start gap-2">
+                          <Sparkles className="w-4 h-4 text-amber-600 shrink-0 mt-0.5" />
+                          <span>{partner.specialOffer}</span>
+                        </div>
+                      )}
+
+                      {partner.aboutBusiness && (
+                        <p className="text-xs text-slate-600 leading-relaxed">
+                          {partner.aboutBusiness}
+                        </p>
+                      )}
                       
                       {/* Hours & Phone Bar */}
                       <div className="grid grid-cols-2 gap-2 text-xs bg-slate-50 p-2.5 rounded-xl border border-slate-200/70">

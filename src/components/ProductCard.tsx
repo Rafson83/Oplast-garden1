@@ -9,7 +9,8 @@ import {
   Building2, 
   MapPin,
   Send,
-  Store
+  Store,
+  Lock
 } from 'lucide-react';
 import { Product, ProductColor, UnitType } from '../types/shop';
 import { useShop } from '../context/ShopContext';
@@ -23,11 +24,14 @@ interface ProductCardProps {
 export const ProductCard: React.FC<ProductCardProps> = ({ product }) => {
   const { 
     isB2BMode, 
+    partnerUser,
+    setIsLoginModalOpen,
     setIsInquiryOpen, 
     setInquiryPreselectedProduct,
     setCurrentView,
     setPartnerProductFilter 
   } = useShop();
+  const canViewPrices = Boolean(partnerUser);
   const { language, t } = useLanguage();
 
   const localized = getLocalizedProduct(product, language);
@@ -73,7 +77,7 @@ export const ProductCard: React.FC<ProductCardProps> = ({ product }) => {
   };
 
   return (
-    <div className="bg-white rounded-2xl border border-slate-200/90 shadow-sm hover:shadow-md hover:border-emerald-500/40 transition-all duration-200 flex flex-col justify-between overflow-hidden group">
+    <div className="bg-white rounded-2xl border border-slate-200/90 shadow-sm hover:shadow-md hover:border-emerald-500/40 transition-all duration-200 flex flex-col justify-between overflow-hidden group min-w-0 w-full">
       
       {/* Product Header & Visual Representation */}
       <div>
@@ -220,35 +224,54 @@ export const ProductCard: React.FC<ProductCardProps> = ({ product }) => {
             )}
           </div>
 
-          {/* Price Display: Hidden for Retail (No Imposed Margins), Shown in B2B Mode */}
+          {/* Price Display: Hidden for Logged-Out Users & Retail; Shown Only in B2B Mode for Authenticated Users */}
           {isB2BMode ? (
-            <div className="bg-slate-50 p-3 rounded-xl border border-slate-200/80">
-              <div className="flex items-baseline justify-between">
-                <div>
-                  <span className="text-2xl font-extrabold text-slate-900 font-heading">
-                    {effectivePriceNetto.toFixed(2)} zł
-                  </span>
-                  <span className="text-xs text-slate-500 font-semibold ml-1.5">
-                    netto / {unitLabel}
-                  </span>
+            canViewPrices ? (
+              <div className="bg-slate-50 p-3 rounded-xl border border-slate-200/80">
+                <div className="flex items-baseline justify-between">
+                  <div>
+                    <span className="text-2xl font-extrabold text-slate-900 font-heading">
+                      {effectivePriceNetto.toFixed(2)} zł
+                    </span>
+                    <span className="text-xs text-slate-500 font-semibold ml-1.5">
+                      netto / {unitLabel}
+                    </span>
+                  </div>
+
+                  {activeDiscountPct > 0 && (
+                    <span className="px-2 py-0.5 rounded-md bg-emerald-100 text-emerald-800 text-xs font-extrabold flex items-center gap-0.5">
+                      <Percent className="w-3 h-3" /> -{activeDiscountPct}%
+                    </span>
+                  )}
                 </div>
 
-                {activeDiscountPct > 0 && (
-                  <span className="px-2 py-0.5 rounded-md bg-emerald-100 text-emerald-800 text-xs font-extrabold flex items-center gap-0.5">
-                    <Percent className="w-3 h-3" /> -{activeDiscountPct}%
-                  </span>
-                )}
+                <div className="text-[11px] text-slate-500 mt-1 flex justify-between">
+                  <span>Cena hurtowa dla firm i składów</span>
+                  {product.piecesPerPallet && unitType === 'pallet' && (
+                    <span className="text-emerald-700 font-medium">
+                      ~{(effectivePriceNetto / product.piecesPerPallet).toFixed(2)} zł netto/{t.catalog.piece.toLowerCase()}
+                    </span>
+                  )}
+                </div>
               </div>
-
-              <div className="text-[11px] text-slate-500 mt-1 flex justify-between">
-                <span>Cena hurtowa dla firm i składów</span>
-                {product.piecesPerPallet && unitType === 'pallet' && (
-                  <span className="text-emerald-700 font-medium">
-                    ~{(effectivePriceNetto / product.piecesPerPallet).toFixed(2)} zł netto/{t.catalog.piece.toLowerCase()}
-                  </span>
-                )}
+            ) : (
+              <div className="bg-slate-50 p-3.5 rounded-xl border border-slate-200/90 space-y-2">
+                <div className="flex items-center gap-2 text-xs font-bold text-slate-900">
+                  <Lock className="w-3.5 h-3.5 text-emerald-700 shrink-0" />
+                  <span>{t.catalog.pricesLoginTitle}</span>
+                </div>
+                <p className="text-[11px] text-slate-600 leading-snug">
+                  {t.catalog.pricesLoginDesc}
+                </p>
+                <button
+                  type="button"
+                  onClick={() => setIsLoginModalOpen(true)}
+                  className="inline-flex items-center gap-1.5 text-[11px] font-bold text-emerald-700 hover:text-emerald-900 underline underline-offset-2 cursor-pointer"
+                >
+                  <span>{t.catalog.pricesLoginBtn}</span>
+                </button>
               </div>
-            </div>
+            )
           ) : (
             <div className="bg-emerald-50/70 p-3.5 rounded-xl border border-emerald-200/80 space-y-1">
               <div className="flex items-center justify-between">
@@ -261,13 +284,13 @@ export const ProductCard: React.FC<ProductCardProps> = ({ product }) => {
                 </span>
               </div>
               <p className="text-[11px] text-slate-600 leading-tight">
-                Sprzedaż detaliczna w autoryzowanych składach. Fabryka Oplast nie narzuca sztywnych marż partnerom handlowym.
+                {t.catalog.retailNotice}
               </p>
             </div>
           )}
 
-          {/* B2B Tier Discounts Accordion / Hints */}
-          {isB2BMode && product.b2bDiscountTiers.length > 0 && (
+          {/* B2B Tier Discounts (Shown Only When Logged In) */}
+          {isB2BMode && canViewPrices && product.b2bDiscountTiers.length > 0 && (
             <div className="text-[11px] bg-emerald-50/60 rounded-xl p-2.5 border border-emerald-200/60 space-y-1">
               <p className="font-bold text-emerald-900 flex items-center gap-1">
                 <Building2 className="w-3 h-3 text-emerald-700" />

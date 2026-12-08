@@ -1,4 +1,4 @@
-import React, { useState, useMemo } from 'react';
+import React, { useState, useMemo, useEffect, useRef } from 'react';
 import { 
   Building2, 
   MapPin, 
@@ -19,15 +19,31 @@ import {
   Save, 
   X, 
   Users,
-  Briefcase
+  Briefcase,
+  Camera,
+  Store,
+  LogOut,
+  Tag,
+  Send,
+  Menu
 } from 'lucide-react';
 import { useShop } from '../context/ShopContext';
 import { Partner, PartnerType } from '../types/partners';
 import { VOIVODESHIPS } from '../data/partners';
 import { PRODUCTS } from '../data/products';
 import { SalesRepWorkspace } from './SalesRepWorkspace';
+import { PartnerProfileEditor } from './PartnerProfileEditor';
+import { DistributorCrmWorkspace } from './DistributorCrmWorkspace';
+import { resizeAvatarFileToDataUrl } from '../utils/partnerMatcher';
 
-type AdminTab = 'sales_rep' | 'partners' | 'inquiries' | 'factory_b2b';
+type AdminTab =
+  | 'partner_crm'
+  | 'partner_profile'
+  | 'partner_prices'
+  | 'sales_rep'
+  | 'partners'
+  | 'inquiries'
+  | 'factory_b2b';
 
 export const AdminCrm: React.FC = () => {
   const { 
@@ -42,10 +58,77 @@ export const AdminCrm: React.FC = () => {
     b2bInquiries,
     partnerUser,
     logoutPartner,
-    setCurrentView
+    setCurrentView,
+    distributorClients,
+    updateUserAvatar,
+    setIsB2BMode,
+    setIsInquiryOpen,
+    setInquiryPreselectedProduct,
   } = useShop();
 
-  const [activeTab, setActiveTab] = useState<AdminTab>('sales_rep');
+  const isPartnerRole = partnerUser?.role === 'partner';
+  const isDirectorRole = partnerUser?.role === 'admin';
+  const sidebarAvatarInputRef = useRef<HTMLInputElement>(null);
+  const [mobileSidebarOpen, setMobileSidebarOpen] = useState(false);
+
+  const [activeTab, setActiveTab] = useState<AdminTab>(
+    partnerUser?.role === 'partner' ? 'partner_crm' : 'sales_rep'
+  );
+
+  const selectTab = (tab: AdminTab) => {
+    setActiveTab(tab);
+    setMobileSidebarOpen(false);
+  };
+
+  useEffect(() => {
+    if (partnerUser?.role === 'partner') {
+      setActiveTab((prev) =>
+        prev === 'partner_crm' || prev === 'partner_profile' || prev === 'partner_prices'
+          ? prev
+          : 'partner_crm'
+      );
+    } else {
+      setActiveTab((prev) =>
+        prev === 'sales_rep' || prev === 'partners' || prev === 'inquiries' || prev === 'factory_b2b'
+          ? prev
+          : 'sales_rep'
+      );
+    }
+  }, [partnerUser?.role]);
+
+  const myPartnerRecord = useMemo(
+    () => partnersList.find((p) => p.id === partnerUser?.partnerId),
+    [partnersList, partnerUser?.partnerId]
+  );
+
+  const myDistributorLeads = useMemo(
+    () =>
+      partnerUser?.partnerId
+        ? distributorClients.filter((c) => c.partnerId === partnerUser.partnerId)
+        : [],
+    [distributorClients, partnerUser?.partnerId]
+  );
+  const myNewDistributorLeadsCount = myDistributorLeads.filter((c) => c.status === 'new_lead').length;
+
+  const handleSidebarAvatarUpload = async (e: React.ChangeEvent<HTMLInputElement>) => {
+    const file = e.target.files?.[0];
+    if (!file || !file.type.startsWith('image/')) return;
+    try {
+      const dataUrl = await resizeAvatarFileToDataUrl(file, 256);
+      updateUserAvatar(dataUrl);
+    } catch {
+      // ignore invalid file
+    }
+  };
+
+  const displayAvatar = partnerUser?.avatarUrl || myPartnerRecord?.avatarUrl;
+  const userInitials = (partnerUser?.name || 'OP')
+    .replace(/["'„”]/g, '')
+    .split(/\s+/)
+    .slice(0, 2)
+    .map((w) => w[0])
+    .join('')
+    .toUpperCase();
 
   // Search & Filter state for Partners
   const [partnerSearch, setPartnerSearch] = useState('');
@@ -249,131 +332,436 @@ export const AdminCrm: React.FC = () => {
     }
   };
 
+  const activeTabLabel: Record<AdminTab, string> = {
+    partner_crm: 'Strefa CRM & Klienci',
+    partner_profile: 'Moja Wizytówka i Profil',
+    partner_prices: 'Cennik Hurtowy Netto',
+    sales_rep: isDirectorRole ? 'Dyrektor & Zespół Handlowy' : 'Strefa Handlowca & Klienci',
+    partners: 'Baza Partnerów & Wizytówki',
+    inquiries: 'Leady Detaliczne (Sieć)',
+    factory_b2b: 'Zapytania Fabryczne B2B',
+  };
+
   return (
-    <div className="min-h-screen bg-slate-100/70 pb-24 text-slate-900">
-      
-      {/* Top Admin Navigation Header */}
-      <div className="bg-slate-900 text-white border-b border-slate-800 sticky top-0 z-30 shadow-md">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 md:px-8 lg:px-10 xl:px-12">
-          <div className="flex flex-wrap items-center justify-between h-16 sm:h-20 gap-3">
-            
-            {/* Title & Brand */}
-            <div className="flex items-center gap-3">
-              <div className="w-10 h-10 rounded-xl bg-gradient-to-br from-emerald-500 to-green-600 flex items-center justify-center text-white shadow-md shadow-emerald-500/20">
-                <ShieldCheck className="w-6 h-6" />
-              </div>
-              <div>
-                <div className="flex items-center gap-2">
-                  <span className="font-extrabold text-lg sm:text-xl tracking-tight text-white font-heading">
-                    OPLAST CRM
-                  </span>
-                  <span className="text-[10px] uppercase font-bold tracking-widest px-2 py-0.5 rounded-full bg-emerald-500/20 text-emerald-400 border border-emerald-500/30">
-                    Panel Dystrybucji
-                  </span>
-                </div>
-                <p className="text-xs text-slate-400">
-                  Zalogowany: <strong className="text-slate-200">{partnerUser?.name || 'Administrator'}</strong>
-                </p>
-              </div>
-            </div>
+    <div className="min-h-screen bg-slate-100/80 pb-20 text-slate-900 w-full max-w-full overflow-x-clip">
+      {/* Mobile / Tablet Back-Office Hamburger Bar */}
+      <div className="lg:hidden bg-slate-900 text-white px-4 py-3 border-b border-slate-800 flex items-center justify-between gap-3">
+        <button
+          type="button"
+          onClick={() => setMobileSidebarOpen(true)}
+          className="inline-flex items-center gap-2 px-3 py-2 rounded-xl bg-slate-800 hover:bg-emerald-700 text-white text-xs font-bold transition-colors cursor-pointer shrink-0"
+          aria-label="Otwórz menu CRM"
+        >
+          <Menu className="w-4 h-4 text-emerald-400" />
+          <span>Menu CRM</span>
+        </button>
 
-            {/* Quick Actions & Navigation */}
-            <div className="flex items-center gap-2 sm:gap-3">
-              <button
-                onClick={() => setCurrentView('home')}
-                className="flex items-center gap-1.5 px-3 py-2 rounded-xl text-xs font-bold text-slate-300 hover:text-white bg-slate-800 hover:bg-slate-700 transition-colors cursor-pointer"
-              >
-                <ArrowLeft className="w-4 h-4" />
-                <span className="hidden sm:inline">Wróć do sklepu</span>
-              </button>
-
-              <button
-                onClick={() => setCurrentView('partners')}
-                className="flex items-center gap-1.5 px-3 py-2 rounded-xl text-xs font-bold text-emerald-400 hover:text-emerald-300 bg-emerald-950/60 border border-emerald-800/60 hover:bg-emerald-900/60 transition-colors cursor-pointer"
-              >
-                <Eye className="w-4 h-4" />
-                <span className="hidden sm:inline">Podgląd wizytówek na stronie</span>
-              </button>
-
-              <button
-                onClick={logoutPartner}
-                className="px-3 py-2 rounded-xl text-xs font-bold text-red-300 hover:text-white hover:bg-red-900/40 border border-red-800/40 transition-colors cursor-pointer"
-              >
-                Wyloguj
-              </button>
-            </div>
-
-          </div>
-        </div>
-
-        {/* Tab Switcher */}
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 md:px-8 lg:px-10 xl:px-12 border-t border-slate-800">
-          <div className="flex items-center gap-2 sm:gap-4 overflow-x-auto py-2">
-            <button
-              onClick={() => setActiveTab('sales_rep')}
-              className={`flex items-center gap-2 px-4 py-2 rounded-xl text-xs sm:text-sm font-bold transition-all cursor-pointer shrink-0 ${
-                activeTab === 'sales_rep'
-                  ? 'bg-emerald-600 text-white shadow-xs'
-                  : 'text-slate-400 hover:text-white hover:bg-slate-800'
-              }`}
-            >
-              <Briefcase className="w-4 h-4" />
-              <span>Strefa Handlowca & Klienci</span>
-            </button>
-
-            <button
-              onClick={() => setActiveTab('partners')}
-              className={`flex items-center gap-2 px-4 py-2 rounded-xl text-xs sm:text-sm font-bold transition-all cursor-pointer shrink-0 ${
-                activeTab === 'partners'
-                  ? 'bg-emerald-600 text-white shadow-xs'
-                  : 'text-slate-400 hover:text-white hover:bg-slate-800'
-              }`}
-            >
-              <Building2 className="w-4 h-4" />
-              <span>Baza Partnerów & Wizytówki ({partnersList.length})</span>
-            </button>
-
-            <button
-              onClick={() => setActiveTab('inquiries')}
-              className={`relative flex items-center gap-2 px-4 py-2 rounded-xl text-xs sm:text-sm font-bold transition-all cursor-pointer shrink-0 ${
-                activeTab === 'inquiries'
-                  ? 'bg-emerald-600 text-white shadow-xs'
-                  : 'text-slate-400 hover:text-white hover:bg-slate-800'
-              }`}
-            >
-              <Users className="w-4 h-4" />
-              <span>Leady Klientów Detalicznych ({partnerInquiries.length})</span>
-              {newInquiriesCount > 0 && (
-                <span className="bg-red-500 text-white text-[10px] font-extrabold px-1.5 py-0.5 rounded-full animate-pulse">
-                  {newInquiriesCount} nowe
-                </span>
-              )}
-            </button>
-
-            <button
-              onClick={() => setActiveTab('factory_b2b')}
-              className={`flex items-center gap-2 px-4 py-2 rounded-xl text-xs sm:text-sm font-bold transition-all cursor-pointer shrink-0 ${
-                activeTab === 'factory_b2b'
-                  ? 'bg-emerald-600 text-white shadow-xs'
-                  : 'text-slate-400 hover:text-white hover:bg-slate-800'
-              }`}
-            >
-              <Layers className="w-4 h-4" />
-              <span>Zapytania Fabryczne B2B ({b2bInquiries.length})</span>
-            </button>
-          </div>
+        <div className="min-w-0 flex-1 text-right">
+          <p className="text-xs font-extrabold text-white truncate">{activeTabLabel[activeTab]}</p>
+          <p className="text-[10px] text-emerald-400 truncate">
+            {isPartnerRole ? 'Dystrybutor' : isDirectorRole ? 'Dyrektor Sprzedaży' : 'Handlowiec'}
+          </p>
         </div>
       </div>
 
-      {/* Main CRM Body */}
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 md:px-8 lg:px-10 xl:px-12 pt-8">
+      {/* Mobile CRM Sidebar Backdrop */}
+      {mobileSidebarOpen && (
+        <div
+          className="fixed inset-0 z-50 bg-slate-950/60 backdrop-blur-xs lg:hidden"
+          onClick={() => setMobileSidebarOpen(false)}
+          aria-hidden="true"
+        />
+      )}
 
-        {/* ========================================================================= */}
-        {/* TAB 0: SALES REPRESENTATIVE WORKSPACE & CLIENT PORTFOLIO                  */}
-        {/* ========================================================================= */}
-        {activeTab === 'sales_rep' && (
-          <SalesRepWorkspace />
-        )}
+      {/* Two-Column Back-Office Container (For Partner, Sales Rep & Sales Director) */}
+      <div className="max-w-[1440px] mx-auto px-3 sm:px-6 lg:px-8 py-4 lg:py-6 w-full">
+        <div className="flex flex-col lg:flex-row gap-6 items-start">
+          {/* ================================================================= */}
+          {/* LEFT COLUMN: STICKY PROFILE, AVATAR & VERTICAL NAVIGATION SIDEBAR */}
+          {/* (Slide-out Hamburger Drawer on < lg, Sticky Left Column on lg+)   */}
+          {/* ================================================================= */}
+          <aside
+            className={`${
+              mobileSidebarOpen
+                ? 'fixed inset-y-0 left-0 z-50 w-[300px] max-w-[85vw] p-3 bg-slate-950 overflow-y-auto block'
+                : 'hidden'
+            } lg:block lg:static lg:z-auto lg:w-72 xl:w-80 lg:p-0 lg:bg-transparent shrink-0 lg:sticky lg:top-20 space-y-4`}
+          >
+            <div className="bg-slate-900 text-white rounded-3xl border border-slate-800 shadow-xl overflow-hidden">
+              {/* Brand Strip */}
+              <div className="px-5 py-3.5 border-b border-slate-800 flex items-center justify-between bg-slate-950/60">
+                <div className="flex items-center gap-2">
+                  <div className="w-7 h-7 rounded-lg bg-gradient-to-br from-emerald-500 to-green-600 flex items-center justify-center text-white shadow-xs">
+                    <ShieldCheck className="w-4 h-4" />
+                  </div>
+                  <span className="font-extrabold text-sm tracking-tight font-heading">
+                    OPLAST <span className="text-emerald-400">CRM</span>
+                  </span>
+                </div>
+                <div className="flex items-center gap-1.5">
+                  <span className="text-[10px] font-extrabold uppercase tracking-wider px-2 py-0.5 rounded-full bg-emerald-500/20 text-emerald-300 border border-emerald-500/30">
+                    {isPartnerRole ? 'Dystrybutor' : isDirectorRole ? 'Dyrektor' : 'Handlowiec'}
+                  </span>
+                  <button
+                    type="button"
+                    onClick={() => setMobileSidebarOpen(false)}
+                    className="lg:hidden p-1 rounded-lg text-slate-400 hover:text-white hover:bg-slate-800 cursor-pointer"
+                    aria-label="Zamknij menu CRM"
+                  >
+                    <X className="w-4 h-4" />
+                  </button>
+                </div>
+              </div>
+
+              {/* Editable User Avatar & Profile Card */}
+              <div className="p-5 border-b border-slate-800">
+                <div className="flex items-center gap-3.5">
+                  <div className="relative shrink-0">
+                    {displayAvatar ? (
+                      <img
+                        src={displayAvatar}
+                        alt={partnerUser?.name || 'Profil'}
+                        className="w-14 h-14 rounded-2xl object-cover border-2 border-emerald-400 shadow-md bg-white"
+                      />
+                    ) : (
+                      <div className="w-14 h-14 rounded-2xl bg-gradient-to-br from-emerald-500 to-green-700 text-white font-extrabold text-lg font-heading flex items-center justify-center shadow-md border border-emerald-400/40">
+                        {userInitials}
+                      </div>
+                    )}
+                    <button
+                      type="button"
+                      onClick={() => sidebarAvatarInputRef.current?.click()}
+                      className="absolute -bottom-1.5 -right-1.5 w-7 h-7 rounded-xl bg-white hover:bg-emerald-400 text-slate-900 flex items-center justify-center shadow-md cursor-pointer transition-colors border border-slate-200"
+                      title="Zmień awatar"
+                    >
+                      <Camera className="w-3.5 h-3.5" />
+                    </button>
+                    <input
+                      ref={sidebarAvatarInputRef}
+                      type="file"
+                      accept="image/*"
+                      onChange={handleSidebarAvatarUpload}
+                      className="hidden"
+                    />
+                  </div>
+
+                  <div className="min-w-0 flex-1">
+                    <p className="font-extrabold text-sm text-white leading-snug truncate">
+                      {myPartnerRecord?.name || partnerUser?.name || 'Administrator Oplast'}
+                    </p>
+                    <p className="text-[11px] text-slate-400 truncate mt-0.5">
+                      {isPartnerRole
+                        ? `${myPartnerRecord?.address.city || 'Punkt Partnerski'} (${myPartnerRecord?.address.postalCode || ''})`
+                        : isDirectorRole
+                        ? 'Dyrektor Sprzedaży • Cała Polska'
+                        : partnerUser?.region || 'Przedstawiciel Handlowy'}
+                    </p>
+                    <div className="flex items-center gap-2 mt-1.5">
+                      <button
+                        type="button"
+                        onClick={() => sidebarAvatarInputRef.current?.click()}
+                        className="text-[10px] font-bold text-emerald-400 hover:text-emerald-300 underline cursor-pointer"
+                      >
+                        Zmień awatar
+                      </button>
+                      {displayAvatar && (
+                        <button
+                          type="button"
+                          onClick={() => updateUserAvatar(undefined)}
+                          className="text-[10px] font-semibold text-slate-400 hover:text-red-400 cursor-pointer"
+                        >
+                          Usuń
+                        </button>
+                      )}
+                    </div>
+                  </div>
+                </div>
+              </div>
+
+              {/* Structured Vertical Navigation Menu */}
+              <nav className="p-3 space-y-1" aria-label="Menu zaplecza">
+                <p className="px-3 pt-1 pb-1.5 text-[10px] font-extrabold uppercase tracking-wider text-slate-500">
+                  {isPartnerRole ? 'Zaplecze Dystrybutora' : 'Panel Sprzedaży & CRM'}
+                </p>
+
+                {isPartnerRole ? (
+                  <>
+                    <button
+                      type="button"
+                      onClick={() => selectTab('partner_crm')}
+                      className={`w-full flex items-center justify-between gap-2 px-3.5 py-2.5 rounded-xl text-xs font-bold transition-all cursor-pointer ${
+                        activeTab === 'partner_crm'
+                          ? 'bg-emerald-600 text-white shadow-sm'
+                          : 'text-slate-300 hover:text-white hover:bg-slate-800'
+                      }`}
+                    >
+                      <span className="flex items-center gap-2.5 min-w-0">
+                        <Users className="w-4 h-4 shrink-0" />
+                        <span className="truncate">Strefa CRM & Klienci</span>
+                      </span>
+                      {myNewDistributorLeadsCount > 0 ? (
+                        <span className="bg-amber-400 text-slate-950 text-[10px] font-extrabold px-2 py-0.5 rounded-full shrink-0">
+                          {myNewDistributorLeadsCount} nowe
+                        </span>
+                      ) : (
+                        <span className="text-[11px] opacity-70">{myDistributorLeads.length}</span>
+                      )}
+                    </button>
+
+                    <button
+                      type="button"
+                      onClick={() => selectTab('partner_profile')}
+                      className={`w-full flex items-center justify-between gap-2 px-3.5 py-2.5 rounded-xl text-xs font-bold transition-all cursor-pointer ${
+                        activeTab === 'partner_profile'
+                          ? 'bg-emerald-600 text-white shadow-sm'
+                          : 'text-slate-300 hover:text-white hover:bg-slate-800'
+                      }`}
+                    >
+                      <span className="flex items-center gap-2.5 min-w-0">
+                        <Store className="w-4 h-4 shrink-0" />
+                        <span className="truncate">Moja Wizytówka i Profil</span>
+                      </span>
+                    </button>
+
+                    <button
+                      type="button"
+                      onClick={() => selectTab('partner_prices')}
+                      className={`w-full flex items-center justify-between gap-2 px-3.5 py-2.5 rounded-xl text-xs font-bold transition-all cursor-pointer ${
+                        activeTab === 'partner_prices'
+                          ? 'bg-emerald-600 text-white shadow-sm'
+                          : 'text-slate-300 hover:text-white hover:bg-slate-800'
+                      }`}
+                    >
+                      <span className="flex items-center gap-2.5 min-w-0">
+                        <Tag className="w-4 h-4 shrink-0" />
+                        <span className="truncate">Cennik Hurtowy Netto</span>
+                      </span>
+                    </button>
+                  </>
+                ) : (
+                  <>
+                    <button
+                      type="button"
+                      onClick={() => selectTab('sales_rep')}
+                      className={`w-full flex items-center justify-between gap-2 px-3.5 py-2.5 rounded-xl text-xs font-bold transition-all cursor-pointer ${
+                        activeTab === 'sales_rep'
+                          ? 'bg-emerald-600 text-white shadow-sm'
+                          : 'text-slate-300 hover:text-white hover:bg-slate-800'
+                      }`}
+                    >
+                      <span className="flex items-center gap-2.5 min-w-0">
+                        <Briefcase className="w-4 h-4 shrink-0" />
+                        <span className="truncate">
+                          {isDirectorRole ? 'Dyrektor & Zespół Handlowy' : 'Strefa Handlowca & Klienci'}
+                        </span>
+                      </span>
+                    </button>
+
+                    <button
+                      type="button"
+                      onClick={() => selectTab('partners')}
+                      className={`w-full flex items-center justify-between gap-2 px-3.5 py-2.5 rounded-xl text-xs font-bold transition-all cursor-pointer ${
+                        activeTab === 'partners'
+                          ? 'bg-emerald-600 text-white shadow-sm'
+                          : 'text-slate-300 hover:text-white hover:bg-slate-800'
+                      }`}
+                    >
+                      <span className="flex items-center gap-2.5 min-w-0">
+                        <Building2 className="w-4 h-4 shrink-0" />
+                        <span className="truncate">Baza Partnerów & Wizytówki</span>
+                      </span>
+                      <span className="text-[11px] bg-slate-800 text-slate-300 px-2 py-0.5 rounded-full">
+                        {partnersList.length}
+                      </span>
+                    </button>
+
+                    <button
+                      type="button"
+                      onClick={() => selectTab('inquiries')}
+                      className={`w-full flex items-center justify-between gap-2 px-3.5 py-2.5 rounded-xl text-xs font-bold transition-all cursor-pointer ${
+                        activeTab === 'inquiries'
+                          ? 'bg-emerald-600 text-white shadow-sm'
+                          : 'text-slate-300 hover:text-white hover:bg-slate-800'
+                      }`}
+                    >
+                      <span className="flex items-center gap-2.5 min-w-0">
+                        <Users className="w-4 h-4 shrink-0" />
+                        <span className="truncate">Leady Detaliczne (Sieć)</span>
+                      </span>
+                      {newInquiriesCount > 0 ? (
+                        <span className="bg-red-500 text-white text-[10px] font-extrabold px-2 py-0.5 rounded-full shrink-0">
+                          {newInquiriesCount} nowe
+                        </span>
+                      ) : (
+                        <span className="text-[11px] bg-slate-800 text-slate-300 px-2 py-0.5 rounded-full">
+                          {partnerInquiries.length}
+                        </span>
+                      )}
+                    </button>
+
+                    <button
+                      type="button"
+                      onClick={() => selectTab('factory_b2b')}
+                      className={`w-full flex items-center justify-between gap-2 px-3.5 py-2.5 rounded-xl text-xs font-bold transition-all cursor-pointer ${
+                        activeTab === 'factory_b2b'
+                          ? 'bg-emerald-600 text-white shadow-sm'
+                          : 'text-slate-300 hover:text-white hover:bg-slate-800'
+                      }`}
+                    >
+                      <span className="flex items-center gap-2.5 min-w-0">
+                        <Layers className="w-4 h-4 shrink-0" />
+                        <span className="truncate">Zapytania Fabryczne B2B</span>
+                      </span>
+                      <span className="text-[11px] bg-slate-800 text-slate-300 px-2 py-0.5 rounded-full">
+                        {b2bInquiries.length}
+                      </span>
+                    </button>
+                  </>
+                )}
+              </nav>
+
+              {/* Sidebar Footer Quick Actions */}
+              <div className="p-3 border-t border-slate-800 bg-slate-950/50 space-y-1.5">
+                <button
+                  type="button"
+                  onClick={() => setCurrentView('partners')}
+                  className="w-full flex items-center gap-2 px-3.5 py-2 rounded-xl text-xs font-bold text-emerald-400 hover:text-emerald-300 bg-emerald-950/60 border border-emerald-800/60 hover:bg-emerald-900/50 transition-colors cursor-pointer"
+                >
+                  <Eye className="w-4 h-4 shrink-0" />
+                  <span>Podgląd wizytówek na stronie</span>
+                </button>
+
+                <button
+                  type="button"
+                  onClick={() => setCurrentView('home')}
+                  className="w-full flex items-center gap-2 px-3.5 py-2 rounded-xl text-xs font-bold text-slate-300 hover:text-white bg-slate-800 hover:bg-slate-700 transition-colors cursor-pointer"
+                >
+                  <ArrowLeft className="w-4 h-4 shrink-0" />
+                  <span>Wróć do sklepu</span>
+                </button>
+
+                <button
+                  type="button"
+                  onClick={logoutPartner}
+                  className="w-full flex items-center justify-center gap-1.5 px-3.5 py-2 rounded-xl text-xs font-bold text-red-300 hover:text-white hover:bg-red-900/40 border border-red-800/40 transition-colors cursor-pointer"
+                >
+                  <LogOut className="w-3.5 h-3.5" />
+                  <span>Wyloguj się</span>
+                </button>
+              </div>
+            </div>
+          </aside>
+
+          {/* ================================================================= */}
+          {/* RIGHT COLUMN: ACTIVE WORKSPACE CONTENT                            */}
+          {/* ================================================================= */}
+          <div className="flex-1 min-w-0 w-full">
+            {/* PARTNER TAB 1: DISTRIBUTOR CRM & AUTO-LEADS */}
+            {activeTab === 'partner_crm' && <DistributorCrmWorkspace />}
+
+            {/* PARTNER TAB 2: EDITABLE AVATAR & BUSINESS CARD */}
+            {activeTab === 'partner_profile' && <PartnerProfileEditor />}
+
+            {/* PARTNER TAB 3: WHOLESALE NET PRICE LIST */}
+            {activeTab === 'partner_prices' && (
+              <div className="space-y-5">
+                <div className="bg-white rounded-2xl border border-slate-200 p-5 shadow-xs flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+                  <div>
+                    <span className="inline-flex items-center gap-1.5 text-[11px] font-extrabold uppercase tracking-wider text-emerald-700 bg-emerald-50 border border-emerald-200 px-2.5 py-0.5 rounded-full">
+                      <Tag className="w-3.5 h-3.5" />
+                      Cennik Fabryczny B2B (Tylko dla zalogowanych)
+                    </span>
+                    <h2 className="text-xl font-extrabold text-slate-900 font-heading mt-1.5">
+                      Ceny Hurtowe Netto — Zakład Winduga
+                    </h2>
+                    <p className="text-xs text-slate-500 mt-0.5">
+                      Stawki zakupu paletowego i sztukowego dla autoryzowanych dystrybutorów Oplast Garden.
+                    </p>
+                  </div>
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setIsB2BMode(true);
+                      setIsInquiryOpen(true);
+                    }}
+                    className="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold shadow-xs cursor-pointer shrink-0"
+                  >
+                    <Send className="w-4 h-4" />
+                    <span>Zamów dostawę paletową / FTL</span>
+                  </button>
+                </div>
+
+                <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                  {PRODUCTS.map((prod) => (
+                    <div
+                      key={prod.id}
+                      className="bg-white rounded-2xl border border-slate-200 p-4 shadow-xs flex flex-col justify-between gap-3"
+                    >
+                      <div>
+                        <div className="flex items-start justify-between gap-2">
+                          <h3 className="text-sm font-extrabold text-slate-900 font-heading">
+                            {prod.name}
+                          </h3>
+                          {prod.loadCapacityTonnes && (
+                            <span className="text-[10px] font-bold px-2 py-0.5 rounded-md bg-slate-900 text-white shrink-0">
+                              {prod.loadCapacityTonnes} t/m²
+                            </span>
+                          )}
+                        </div>
+                        <p className="text-[11px] text-slate-500 mt-0.5">{prod.dimensions}</p>
+                      </div>
+
+                      <div className="grid grid-cols-2 gap-2 bg-slate-50 p-3 rounded-xl border border-slate-200/80 text-xs">
+                        <div>
+                          <span className="text-[10px] uppercase font-bold text-slate-400 block">
+                            Cena szt. / op. netto
+                          </span>
+                          <span className="text-base font-extrabold text-slate-900 font-heading">
+                            {prod.priceNettoUnit.toFixed(2)} zł
+                          </span>
+                        </div>
+                        {prod.priceNettoPallet ? (
+                          <div>
+                            <span className="text-[10px] uppercase font-bold text-emerald-700 block">
+                              Paleta ({prod.piecesPerPallet} szt.) netto
+                            </span>
+                            <span className="text-base font-extrabold text-emerald-700 font-heading">
+                              {prod.priceNettoPallet.toFixed(2)} zł
+                            </span>
+                          </div>
+                        ) : (
+                          <div>
+                            <span className="text-[10px] uppercase font-bold text-slate-400 block">
+                              Rabat pakietowy
+                            </span>
+                            <span className="text-xs font-bold text-emerald-700">
+                              do -{prod.b2bDiscountTiers[prod.b2bDiscountTiers.length - 1]?.discountPercent || 12}%
+                            </span>
+                          </div>
+                        )}
+                      </div>
+
+                      <button
+                        type="button"
+                        onClick={() => {
+                          setIsB2BMode(true);
+                          setInquiryPreselectedProduct(`${prod.name} (Zamówienie dystrybutorskie)`);
+                          setIsInquiryOpen(true);
+                        }}
+                        className="w-full py-2 px-3 rounded-xl bg-slate-100 hover:bg-emerald-600 hover:text-white text-slate-800 text-xs font-bold transition-colors cursor-pointer"
+                      >
+                        Zamów do składu / zapytaj o FTL
+                      </button>
+                    </div>
+                  ))}
+                </div>
+              </div>
+            )}
+
+            {/* ========================================================================= */}
+            {/* TAB 0: SALES REPRESENTATIVE WORKSPACE & CLIENT PORTFOLIO                  */}
+            {/* ========================================================================= */}
+            {activeTab === 'sales_rep' && <SalesRepWorkspace />}
 
         {/* ========================================================================= */}
         {/* TAB 1: PARTNER MANAGEMENT & BUSINESS CARDS                                */}
@@ -919,6 +1307,8 @@ export const AdminCrm: React.FC = () => {
           </div>
         )}
 
+          </div>
+        </div>
       </div>
 
       {/* ========================================================================= */}

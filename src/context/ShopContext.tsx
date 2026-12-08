@@ -1,8 +1,19 @@
 import React, { createContext, useContext, useState, useEffect } from 'react';
-import { Product, ProductColor, UnitType, CartItem, B2BInquiry, SampleBoxOrder } from '../types/shop';
-import { Partner, PartnerInquiry, PartnerUser, SalesRep, SalesClient, ClientContactLog, ClientImportantDate } from '../types/partners';
-import { PARTNERS } from '../data/partners';
+import { Product, ProductCategory, ProductColor, UnitType, CartItem, B2BInquiry, SampleBoxOrder } from '../types/shop';
+import {
+  Partner,
+  PartnerInquiry,
+  PartnerUser,
+  SalesRep,
+  SalesClient,
+  ClientContactLog,
+  ClientImportantDate,
+  DistributorClient,
+  DistributorLeadNote,
+} from '../types/partners';
+import { PARTNERS, INITIAL_DISTRIBUTOR_CLIENTS } from '../data/partners';
 import { SALES_REPS, INITIAL_SALES_CLIENTS } from '../data/salesReps';
+import { findNearestPartner } from '../utils/partnerMatcher';
 
 export type AppView = 'home' | 'partners' | 'admin';
 
@@ -83,6 +94,29 @@ interface ShopContextType {
   setIsPrivacyPolicyOpen: (open: boolean) => void;
   isCookieSettingsOpen: boolean;
   setIsCookieSettingsOpen: (open: boolean) => void;
+  // Catalog category sync & Product Advisor Chat
+  catalogCategory: ProductCategory | 'all';
+  setCatalogCategory: (cat: ProductCategory | 'all') => void;
+  isChatOpen: boolean;
+  setIsChatOpen: (open: boolean) => void;
+  // Distributor CRM & Nearest Partner Auto-Routing
+  distributorClients: DistributorClient[];
+  submitRetailInquiry: (payload: {
+    customerName: string;
+    phone: string;
+    email: string;
+    city?: string;
+    postalCode?: string;
+    requestedProduct: string;
+    estimatedQuantity: string;
+    message: string;
+    explicitPartnerId?: string;
+  }) => { matchedPartner: Partner | null; lead: DistributorClient | null; matchReason?: string };
+  addDistributorClientManual: (client: Omit<DistributorClient, 'id' | 'createdAt' | 'notes'>) => void;
+  updateDistributorClient: (id: string, updated: Partial<DistributorClient>) => void;
+  addDistributorClientNote: (clientId: string, note: Omit<DistributorLeadNote, 'id'>) => void;
+  deleteDistributorClient: (id: string) => void;
+  updateUserAvatar: (avatarUrl?: string) => void;
 }
 
 const ShopContext = createContext<ShopContextType | undefined>(undefined);
@@ -187,16 +221,192 @@ export const ShopProvider: React.FC<{ children: React.ReactNode }> = ({ children
     }
   });
 
+  // Distributor CRM Clients (Auto-routed retail leads + manual clients)
+  const [distributorClients, setDistributorClients] = useState<DistributorClient[]>(() => {
+    try {
+      const saved = localStorage.getItem('oplast_garden_distributor_clients');
+      return saved ? JSON.parse(saved) : INITIAL_DISTRIBUTOR_CLIENTS;
+    } catch {
+      return INITIAL_DISTRIBUTOR_CLIENTS;
+    }
+  });
+
+  const saveDistributorClients = (list: DistributorClient[]) => {
+    setDistributorClients(list);
+    localStorage.setItem('oplast_garden_distributor_clients', JSON.stringify(list));
+  };
+
   const addPartnerInquiry = (inquiry: Omit<PartnerInquiry, 'id' | 'createdAt'>) => {
+    const nowIso = new Date().toISOString();
     const newInquiry: PartnerInquiry = {
       ...inquiry,
       id: `PINQ-${Date.now()}-${Math.floor(Math.random() * 1000)}`,
-      createdAt: new Date().toISOString(),
+      createdAt: nowIso,
       status: 'new',
+      source: inquiry.source || 'direct_card',
     };
     const updated = [newInquiry, ...partnerInquiries];
     setPartnerInquiries(updated);
     localStorage.setItem('oplast_garden_partner_inquiries', JSON.stringify(updated));
+
+    // Automatically add as a potential client into the target distributor's CRM
+    const newLead: DistributorClient = {
+      id: `dlead-${Date.now()}-${Math.floor(Math.random() * 1000)}`,
+      partnerId: inquiry.partnerId,
+      customerName: inquiry.customerName,
+      phone: inquiry.phone,
+      email: inquiry.email,
+      city: inquiry.customerCity,
+      postalCode: inquiry.customerPostalCode,
+      requestedProduct: inquiry.requestedProduct,
+      estimatedQuantity: inquiry.estimatedQuantity,
+      message: inquiry.message,
+      source: inquiry.source || 'direct_card',
+      matchReason:
+        inquiry.matchReason ||
+        `Bezpośrednie zapytanie detaliczne z wizytówki ${inquiry.partnerName}`,
+      status: 'new_lead',
+      createdAt: nowIso,
+      notes: [
+        {
+          id: `dn-${Date.now()}`,
+          date: nowIso,
+          type: 'system',
+          text:
+            inquiry.source === 'auto_nearest'
+              ? `Nowy potencjalny klient — system Oplast dopasował Twój punkt jako najbliższego partnera (${inquiry.matchReason || 'zapytanie detaliczne'}).`
+              : `Nowy potencjalny klient z formularza na Twojej wizytówce Oplast Garden.`,
+        },
+      ],
+    };
+    saveDistributorClients([newLead, ...distributorClients]);
+  };
+
+  const submitRetailInquiry = (payload: {
+    customerName: string;
+    phone: string;
+    email: string;
+    city?: string;
+    postalCode?: string;
+    requestedProduct: string;
+    estimatedQuantity: string;
+    message: string;
+    explicitPartnerId?: string;
+  }) => {
+    let matchedPartner: Partner | null = null;
+    let matchReason = '';
+    let source: 'auto_nearest' | 'direct_card' = 'auto_nearest';
+
+    if (payload.explicitPartnerId) {
+      matchedPartner = partnersList.find((p) => p.id === payload.explicitPartnerId) || null;
+      if (matchedPartner) {
+        source = 'direct_card';
+        matchReason = `Bezpośrednie zapytanie z wizytówki ${matchedPartner.name}`;
+      }
+    }
+
+    if (!matchedPartner) {
+      const match = findNearestPartner(partnersList, payload.city, payload.postalCode);
+      if (match) {
+        matchedPartner = match.partner;
+        matchReason = match.matchReason;
+        source = 'auto_nearest';
+      }
+    }
+
+    if (!matchedPartner) {
+      return { matchedPartner: null, lead: null };
+    }
+
+    const nowIso = new Date().toISOString();
+    const newInquiry: PartnerInquiry = {
+      id: `PINQ-${Date.now()}-${Math.floor(Math.random() * 1000)}`,
+      partnerId: matchedPartner.id,
+      partnerName: matchedPartner.name,
+      customerName: payload.customerName,
+      phone: payload.phone,
+      email: payload.email,
+      customerCity: payload.city,
+      customerPostalCode: payload.postalCode,
+      requestedProduct: payload.requestedProduct,
+      estimatedQuantity: payload.estimatedQuantity,
+      message: payload.message,
+      createdAt: nowIso,
+      status: 'new',
+      source,
+      matchReason,
+    };
+    const updatedInq = [newInquiry, ...partnerInquiries];
+    setPartnerInquiries(updatedInq);
+    localStorage.setItem('oplast_garden_partner_inquiries', JSON.stringify(updatedInq));
+
+    const newLead: DistributorClient = {
+      id: `dlead-${Date.now()}-${Math.floor(Math.random() * 1000)}`,
+      partnerId: matchedPartner.id,
+      customerName: payload.customerName,
+      phone: payload.phone,
+      email: payload.email,
+      city: payload.city,
+      postalCode: payload.postalCode,
+      requestedProduct: payload.requestedProduct,
+      estimatedQuantity: payload.estimatedQuantity,
+      message: payload.message,
+      source,
+      matchReason,
+      status: 'new_lead',
+      nextFollowUpDate: new Date(Date.now() + 86400000).toISOString().split('T')[0],
+      createdAt: nowIso,
+      notes: [
+        {
+          id: `dn-${Date.now()}`,
+          date: nowIso,
+          type: 'system',
+          text:
+            source === 'auto_nearest'
+              ? `Auto-lead z detalu: ${matchReason}.`
+              : `Bezpośrednie zapytanie detaliczne z wizytówki partnera.`,
+        },
+      ],
+    };
+    saveDistributorClients([newLead, ...distributorClients]);
+
+    return { matchedPartner, lead: newLead, matchReason };
+  };
+
+  const addDistributorClientManual = (client: Omit<DistributorClient, 'id' | 'createdAt' | 'notes'>) => {
+    const nowIso = new Date().toISOString();
+    const newClient: DistributorClient = {
+      ...client,
+      id: `dlead-${Date.now()}`,
+      createdAt: nowIso,
+      notes: [
+        {
+          id: `dn-${Date.now()}`,
+          date: nowIso,
+          type: 'note',
+          text: 'Klient dodany ręcznie w Strefie CRM Dystrybutora.',
+        },
+      ],
+    };
+    saveDistributorClients([newClient, ...distributorClients]);
+  };
+
+  const updateDistributorClient = (id: string, updated: Partial<DistributorClient>) => {
+    const next = distributorClients.map((c) => (c.id === id ? { ...c, ...updated } : c));
+    saveDistributorClients(next);
+  };
+
+  const addDistributorClientNote = (clientId: string, note: Omit<DistributorLeadNote, 'id'>) => {
+    const next = distributorClients.map((c) => {
+      if (c.id !== clientId) return c;
+      const newNote: DistributorLeadNote = { ...note, id: `dn-${Date.now()}` };
+      return { ...c, notes: [newNote, ...c.notes] };
+    });
+    saveDistributorClients(next);
+  };
+
+  const deleteDistributorClient = (id: string) => {
+    saveDistributorClients(distributorClients.filter((c) => c.id !== id));
   };
 
   const updateInquiryStatus = (id: string, status: 'new' | 'in_progress' | 'completed', notes?: string) => {
@@ -371,6 +581,29 @@ export const ShopProvider: React.FC<{ children: React.ReactNode }> = ({ children
     saveSalesClients(INITIAL_SALES_CLIENTS);
   };
 
+  const getSavedAvatarForKey = (key: string): string | undefined => {
+    try {
+      const map = JSON.parse(localStorage.getItem('oplast_user_avatars') || '{}');
+      return map[key];
+    } catch {
+      return undefined;
+    }
+  };
+
+  const saveAvatarForKey = (key: string, avatarUrl?: string) => {
+    try {
+      const map = JSON.parse(localStorage.getItem('oplast_user_avatars') || '{}');
+      if (avatarUrl) {
+        map[key] = avatarUrl;
+      } else {
+        delete map[key];
+      }
+      localStorage.setItem('oplast_user_avatars', JSON.stringify(map));
+    } catch {
+      // ignore storage error
+    }
+  };
+
   const loginPartner = (
     email: string, 
     role: 'admin' | 'sales_rep' | 'partner' = 'admin', 
@@ -379,6 +612,11 @@ export const ShopProvider: React.FC<{ children: React.ReactNode }> = ({ children
     repId?: string,
     region?: string
   ) => {
+    const avatarKey = partnerId || repId || email.toLowerCase();
+    const matchedPartner = partnerId ? partnersList.find((p) => p.id === partnerId) : undefined;
+    const matchedRep = repId ? salesReps.find((r) => r.id === repId) : undefined;
+    const savedAvatar = getSavedAvatarForKey(avatarKey) || matchedPartner?.avatarUrl || matchedRep?.avatar;
+
     const user: PartnerUser = {
       email,
       role,
@@ -386,6 +624,7 @@ export const ShopProvider: React.FC<{ children: React.ReactNode }> = ({ children
       partnerId,
       repId,
       region,
+      avatarUrl: savedAvatar,
     };
     setPartnerUser(user);
     if (role === 'sales_rep' && repId) {
@@ -395,6 +634,23 @@ export const ShopProvider: React.FC<{ children: React.ReactNode }> = ({ children
     }
     localStorage.setItem('oplast_partner_auth', JSON.stringify(user));
     setIsLoginModalOpen(false);
+  };
+
+  const updateUserAvatar = (avatarUrl?: string) => {
+    if (!partnerUser) return;
+    const avatarKey = partnerUser.partnerId || partnerUser.repId || partnerUser.email.toLowerCase();
+    saveAvatarForKey(avatarKey, avatarUrl);
+
+    const updatedUser: PartnerUser = { ...partnerUser, avatarUrl };
+    setPartnerUser(updatedUser);
+    localStorage.setItem('oplast_partner_auth', JSON.stringify(updatedUser));
+
+    // Sync avatar to partner's public business card or sales rep profile
+    if (partnerUser.role === 'partner' && partnerUser.partnerId) {
+      updatePartner(partnerUser.partnerId, { avatarUrl });
+    } else if (partnerUser.role === 'sales_rep' && partnerUser.repId) {
+      updateSalesRep(partnerUser.repId, { avatar: avatarUrl });
+    }
   };
 
   const logoutPartner = () => {
@@ -601,6 +857,9 @@ export const ShopProvider: React.FC<{ children: React.ReactNode }> = ({ children
     return sum;
   }, 0);
 
+  const [catalogCategory, setCatalogCategory] = useState<ProductCategory | 'all'>('all');
+  const [isChatOpen, setIsChatOpen] = useState<boolean>(false);
+
   return (
     <ShopContext.Provider
       value={{
@@ -670,6 +929,17 @@ export const ShopProvider: React.FC<{ children: React.ReactNode }> = ({ children
         setIsPrivacyPolicyOpen,
         isCookieSettingsOpen,
         setIsCookieSettingsOpen,
+        catalogCategory,
+        setCatalogCategory,
+        isChatOpen,
+        setIsChatOpen,
+        distributorClients,
+        submitRetailInquiry,
+        addDistributorClientManual,
+        updateDistributorClient,
+        addDistributorClientNote,
+        deleteDistributorClient,
+        updateUserAvatar,
       }}
     >
       {children}

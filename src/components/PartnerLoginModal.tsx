@@ -42,7 +42,7 @@ export const PartnerLoginModal: React.FC = () => {
     } else if (isRep) {
       loginPartner(email.trim(), 'sales_rep', 'Michał Kaczmarek (Przedstawiciel Północ)', undefined, 'rep-1', 'Region Północ & Kujawy');
     } else {
-      loginPartner(email.trim(), 'partner', 'Partner Handlowy (Dystrybutor)', 'partner-1');
+      loginPartner(email.trim(), 'partner', 'Centrum Brukarskie "BRUK-ART" (Włocławek)', 'partner-wloclawek-1');
     }
     setCurrentView('admin');
   };
@@ -60,7 +60,7 @@ export const PartnerLoginModal: React.FC = () => {
         'Region Północ & Kujawy'
       );
     } else {
-      loginPartner('sklad@probud.torun.pl', 'partner', 'PRO-BUD Toruń (Punkt Handlowy)', 'partner-1');
+      loginPartner('biuro@brukart-wloclawek.pl', 'partner', 'Centrum Brukarskie "BRUK-ART"', 'partner-wloclawek-1');
     }
     setCurrentView('admin');
   };
@@ -137,7 +137,7 @@ export const PartnerLoginModal: React.FC = () => {
             >
               <Building2 className="w-5 h-5 mb-1 text-emerald-700 group-hover:scale-110 transition-transform" />
               <span>Partner Dystr.</span>
-              <span className="text-[9px] font-normal text-slate-500">Skład PRO-BUD</span>
+              <span className="text-[9px] font-normal text-slate-500">BRUK-ART Włocławek</span>
             </button>
           </div>
         </div>

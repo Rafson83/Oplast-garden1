@@ -1,4 +1,4 @@
-export type Language = 'pl' | 'en' | 'de';
+export type Language = 'pl' | 'en' | 'de' | 'es';
 
 export interface LanguageOption {
   code: Language;
@@ -31,6 +31,34 @@ export interface TranslationDictionary {
     partnerLogin: string;
     adminPanel: string;
     logout: string;
+    // Structured menu extras
+    factoryTagline: string;
+    hotlineLabel: string;
+    toolsAndSupport: string;
+    menuOfferGroup: string;
+    menuToolsGroup: string;
+    menuSettingsGroup: string;
+    menuSupportGroup: string;
+    allProducts: string;
+    gridsDesc: string;
+    bordersDesc: string;
+    accessoriesDesc: string;
+    calculatorDesc: string;
+    installDesc: string;
+    b2bDesc: string;
+    partnersShort: string;
+    partnersDesc: string;
+    chatLabel: string;
+    chatDesc: string;
+    b2cShort: string;
+    b2bShort: string;
+    priceModeLabel: string;
+    languageLabel: string;
+    openMenu: string;
+    closeMenu: string;
+    installAppTitle: string;
+    installAppSub: string;
+    installAppBtn: string;
   };
   // Hero
   hero: {
@@ -95,6 +123,11 @@ export interface TranslationDictionary {
     viewSpecs: string;
     ftlPrompt: string;
     tierHeading: string;
+    pricesLoginTitle: string;
+    pricesLoginDesc: string;
+    pricesLoginBtn: string;
+    b2bLockedBannerTitle: string;
+    b2bLockedBannerDesc: string;
   };
   // B2B Section
   b2b: {
@@ -449,6 +482,34 @@ export interface TranslationDictionary {
     dismiss: string;
     iosShareHint: string;
     iosAddHint: string;
+  };
+  // Product Advisor Chat
+  chat: {
+    buttonLabel: string;
+    title: string;
+    subtitle: string;
+    onlineBadge: string;
+    placeholder: string;
+    sendAria: string;
+    resetAria: string;
+    closeAria: string;
+    welcomeMessage: string;
+    quickTopicsLabel: string;
+    quickQ1: string;
+    quickQ2: string;
+    quickQ3: string;
+    quickQ4: string;
+    quickQ5: string;
+    quickQ6: string;
+    actionCalc: string;
+    actionCatalogGrids: string;
+    actionCatalogBorders: string;
+    actionCatalogAccessories: string;
+    actionPartners: string;
+    actionB2BQuote: string;
+    actionInstallGuide: string;
+    actionCallHotline: string;
+    footerHint: string;
   };
 }
 

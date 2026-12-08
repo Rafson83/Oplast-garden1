@@ -7,7 +7,7 @@ export interface LocalizedProductInfo {
   description: string;
 }
 
-export const PRODUCT_TRANSLATIONS: Record<'en' | 'de', Record<string, LocalizedProductInfo>> = {
+export const PRODUCT_TRANSLATIONS: Record<'en' | 'de' | 'es', Record<string, LocalizedProductInfo>> = {
   en: {
     'oplast-h40': {
       name: 'Oplast H40 Parking Eco-Grid',
@@ -130,6 +130,68 @@ export const PRODUCT_TRANSLATIONS: Record<'en' | 'de', Record<string, LocalizedP
       subtitle: 'Trenn- und Filtervlies für den sickerfähigen Unterbau',
       badge: 'Unterbauschutz',
       description: 'Hochwertiges Polypropylen-Vlies. Verhindert das Vermischen von Schotter und Erdreich bei dauerhafter Wasserdurchlässigkeit.',
+    },
+  },
+  es: {
+    'oplast-h40': {
+      name: 'Celosía de Parking Oplast H40',
+      subtitle: 'Rejilla ecológica universal para aparcamientos y accesos residenciales',
+      badge: 'Más Vendido',
+      description: 'El modelo más popular de rejilla para césped y grava fabricado en la planta de Winduga. Estructura de panal con sistema integrado de anclaje Quick-Lock. Garantiza un 88% de superficie biológicamente activa y soporta hasta 250 t/m² (eje de 16 t).',
+    },
+    'oplast-h50': {
+      name: 'Celosía Vial Reforzada Oplast H50 Heavy',
+      subtitle: 'Rejilla de alta resistencia para camiones pesados y vías de bomberos',
+      badge: 'Carga Pesada 450 t/m²',
+      description: 'Modelo ultrarresistente con pared de 5 mm diseñado para parques logísticos, aparcamientos de camiones, helipuertos y accesos de emergencia. Resiste cargas por eje de hasta 20 toneladas.',
+    },
+    'oplast-h30': {
+      name: 'Celosía de Jardín Oplast H30',
+      subtitle: 'Rejilla ligera para senderos peatonales, jardines y taludes',
+      badge: 'Jardín y Parque',
+      description: 'Rejilla económica de 30 mm ideal para paisajismo, caminos peatonales, terrazas de grava y estabilización de pendientes. Requiere un 25% menos de árido para el relleno.',
+    },
+    'obrzeze-eko-45': {
+      name: 'Bordillo Flexible Oplast Eko-Bord 45 (1 m)',
+      subtitle: 'Separador de césped flexible para adoquines y grava (altura 45 mm)',
+      badge: 'Opción Popular',
+      description: 'Bordillo de alta flexibilidad para adoquines de hasta 6 cm, corteza y grava decorativa. Permite crear líneas rectas o curvas suaves sin zanjas profundas de hormigón.',
+    },
+    'obrzeze-eko-58': {
+      name: 'Bordillo Reforzado Oplast Eko-Bord 58 (1 m)',
+      subtitle: 'Borde de alta estabilidad para adoquines de 6–8 cm y celosías H40/H50',
+      badge: 'Alta Estabilidad',
+      description: 'Bordillo robusto ideal para adoquines de 6–8 cm, losas de terraza y perímetros de celosías de aparcamiento Oplast H40 y H50.',
+    },
+    'obrzeze-eko-78': {
+      name: 'Bordillo Vial Oplast Eko-Bord 78 Heavy (1 m)',
+      subtitle: 'Bordillo alto de contención para adoquines gruesos de 8–10 cm (78 mm)',
+      badge: 'Maxi 78 mm',
+      description: 'Alternativa ligera y ultrarresistente a los bordillos de hormigón. Perfecto para accesos de vehículos pesados y grandes losas de piedra.',
+    },
+    'kotwy-oplast-18': {
+      name: 'Clavos de Anclaje Oplast 18 cm (Pack 50 uds.)',
+      subtitle: 'Piquetas reforzadas de polímero para fijar bordillos y celosías',
+      badge: 'Esencial',
+      description: 'Clavos plásticos de alta resistencia con perfil dentado antideslizante. Garantizan una fijación duradera en suelos estándar de jardín sin oxidarse.',
+    },
+    'kotwy-oplast-24': {
+      name: 'Clavos de Anclaje Largos Oplast 24 cm (Pack 50 uds.)',
+      subtitle: 'Piquetas extralargas para arena suelta, grava y taludes',
+      badge: 'Agarre Extra',
+      description: 'Anclajes prolongados de 24 cm que ofrecen máxima resistencia al arranque en terrenos arenosos, pendientes y terraplenes.',
+    },
+    'znaczniki-parkingowe': {
+      name: 'Marcadores de Parking Oplast (Pack 10 uds.)',
+      subtitle: 'Señalizadores encajables para delimitar plazas de aparcamiento',
+      badge: 'Accesorios Parking',
+      description: 'Tapones de plástico duraderos (blanco o amarillo) que se encajan a presión en las celdas H40 y H50 para marcar líneas y plazas sin pintura.',
+    },
+    'geowłóknina-150': {
+      name: 'Geotextil Drenante 150 g/m² (Rollo 50 m² – 1×50 m)',
+      subtitle: 'Malla separadora y filtrante imprescindible para la subbase',
+      badge: 'Protección Base',
+      description: 'Geotextil no tejido de polipropileno. Evita que la grava se mezcle con la tierra natural, frena las malas hierbas y permite el drenaje total del agua de lluvia.',
     },
   },
 };

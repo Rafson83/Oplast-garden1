@@ -15,12 +15,9 @@ export const LanguageProvider: React.FC<{ children: React.ReactNode }> = ({ chil
   const [language, setLanguageState] = useState<Language>(() => {
     try {
       const saved = localStorage.getItem('oplast_garden_lang') as Language | null;
-      if (saved && (saved === 'pl' || saved === 'en' || saved === 'de')) {
+      if (saved && (saved === 'pl' || saved === 'en' || saved === 'de' || saved === 'es')) {
         return saved;
       }
-      const browserLang = navigator.language.slice(0, 2);
-      if (browserLang === 'de') return 'de';
-      if (browserLang === 'en') return 'en';
       return 'pl';
     } catch {
       return 'pl';

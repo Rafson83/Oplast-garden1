@@ -15,7 +15,7 @@ export const InstallationGuide: React.FC = () => {
   const [activeTab, setActiveTab] = useState<'cross_section' | 'steps' | 'mistakes'>('cross_section');
 
   return (
-    <section id="montaz" className="py-16 bg-white border-b border-slate-200">
+    <section id="montaz" className="py-16 bg-white border-b border-slate-200 scroll-mt-24">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 md:px-8 lg:px-10 xl:px-12 space-y-10">
         
         {/* Header */}
@@ -70,75 +70,75 @@ export const InstallationGuide: React.FC = () => {
 
         {/* Tab 1: Cross-Section Diagram */}
         {activeTab === 'cross_section' && (
-          <div className="grid lg:grid-cols-12 gap-8 items-center bg-slate-50 p-6 sm:p-8 rounded-3xl border border-slate-200">
+          <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 lg:gap-8 items-center bg-slate-50 p-4 sm:p-8 rounded-3xl border border-slate-200">
             
             {/* Visual Cross-Section Layers Stack */}
-            <div className="lg:col-span-6 space-y-2">
+            <div className="lg:col-span-6 min-w-0 space-y-2">
               <h3 className="text-base font-bold text-slate-900 mb-4 font-heading flex items-center gap-2">
-                <Layers className="w-5 h-5 text-emerald-600" />
-                {t.guide.crossSectionTitle}
+                <Layers className="w-5 h-5 text-emerald-600 shrink-0" />
+                <span>{t.guide.crossSectionTitle}</span>
               </h3>
 
               {/* Layer 1: Top filler */}
-              <div className="p-3.5 rounded-xl bg-gradient-to-r from-emerald-600 to-green-600 text-white shadow-sm flex items-center justify-between">
-                <div>
-                  <span className="text-[10px] font-bold uppercase tracking-wider text-emerald-200">{t.guide.layer1Title}</span>
-                  <p className="font-bold text-sm">{t.guide.layer1Sub}</p>
+              <div className="p-3 sm:p-3.5 rounded-xl bg-gradient-to-r from-emerald-600 to-green-600 text-white shadow-sm flex items-center justify-between gap-2">
+                <div className="min-w-0">
+                  <span className="text-[10px] font-bold uppercase tracking-wider text-emerald-200 block">{t.guide.layer1Title}</span>
+                  <p className="font-bold text-xs sm:text-sm">{t.guide.layer1Sub}</p>
                 </div>
-                <span className="text-xs bg-white/20 px-2 py-1 rounded-md font-bold">Top</span>
+                <span className="text-xs bg-white/20 px-2 py-1 rounded-md font-bold shrink-0">Top</span>
               </div>
 
               {/* Layer 2: Oplast Grid */}
-              <div className="p-3.5 rounded-xl bg-slate-900 text-white shadow-sm flex items-center justify-between border-2 border-emerald-400">
-                <div>
-                  <span className="text-[10px] font-bold uppercase tracking-wider text-emerald-400">{t.guide.layer2Title}</span>
-                  <p className="font-bold text-sm">{t.guide.layer2Sub}</p>
+              <div className="p-3 sm:p-3.5 rounded-xl bg-slate-900 text-white shadow-sm flex items-center justify-between gap-2 border-2 border-emerald-400">
+                <div className="min-w-0">
+                  <span className="text-[10px] font-bold uppercase tracking-wider text-emerald-400 block">{t.guide.layer2Title}</span>
+                  <p className="font-bold text-xs sm:text-sm">{t.guide.layer2Sub}</p>
                 </div>
-                <span className="text-xs bg-emerald-600 px-2 py-1 rounded-md font-bold">3 - 5 cm</span>
+                <span className="text-xs bg-emerald-600 px-2 py-1 rounded-md font-bold shrink-0 whitespace-nowrap">3 - 5 cm</span>
               </div>
 
               {/* Layer 3: Bedding layer */}
-              <div className="p-3 rounded-xl bg-amber-100 border border-amber-300 text-amber-950 flex items-center justify-between">
-                <div>
-                  <span className="text-[10px] font-bold uppercase tracking-wider text-amber-700">{t.guide.layer3Title}</span>
+              <div className="p-3 rounded-xl bg-amber-100 border border-amber-300 text-amber-950 flex items-center justify-between gap-2">
+                <div className="min-w-0">
+                  <span className="text-[10px] font-bold uppercase tracking-wider text-amber-700 block">{t.guide.layer3Title}</span>
                   <p className="font-bold text-xs">{t.guide.layer3Sub}</p>
                 </div>
-                <span className="text-xs font-bold text-amber-800">3-4 cm</span>
+                <span className="text-xs font-bold text-amber-800 shrink-0 whitespace-nowrap">3-4 cm</span>
               </div>
 
               {/* Layer 4: Geotextile */}
-              <div className="p-2.5 rounded-xl bg-slate-200 border-2 border-dashed border-slate-400 text-slate-800 flex items-center justify-between">
-                <div>
-                  <span className="text-[10px] font-bold uppercase tracking-wider text-slate-500">{t.guide.layer4Title}</span>
+              <div className="p-2.5 rounded-xl bg-slate-200 border-2 border-dashed border-slate-400 text-slate-800 flex items-center justify-between gap-2">
+                <div className="min-w-0">
+                  <span className="text-[10px] font-bold uppercase tracking-wider text-slate-500 block">{t.guide.layer4Title}</span>
                   <p className="font-bold text-xs">{t.guide.layer4Sub}</p>
                 </div>
-                <span className="text-[11px] font-bold text-slate-600">Filter</span>
+                <span className="text-[11px] font-bold text-slate-600 shrink-0">Filter</span>
               </div>
 
               {/* Layer 5: Main Sub-base */}
-              <div className="p-4 rounded-xl bg-slate-300 border border-slate-400 text-slate-900 flex items-center justify-between">
-                <div>
-                  <span className="text-[10px] font-bold uppercase tracking-wider text-slate-600">{t.guide.layer5Title}</span>
+              <div className="p-3.5 sm:p-4 rounded-xl bg-slate-300 border border-slate-400 text-slate-900 flex items-center justify-between gap-2">
+                <div className="min-w-0">
+                  <span className="text-[10px] font-bold uppercase tracking-wider text-slate-600 block">{t.guide.layer5Title}</span>
                   <p className="font-bold text-xs">{t.guide.layer5Sub}</p>
                 </div>
-                <div className="text-right">
-                  <span className="text-xs font-bold block">15-40 cm</span>
+                <div className="text-right shrink-0">
+                  <span className="text-xs font-bold block whitespace-nowrap">15-40 cm</span>
                 </div>
               </div>
 
               {/* Layer 6: Native Soil */}
-              <div className="p-3 rounded-xl bg-amber-900/10 border border-amber-900/20 text-amber-900 flex items-center justify-between">
-                <div>
-                  <span className="text-[10px] font-bold uppercase tracking-wider text-amber-800">{t.guide.layer6Title}</span>
+              <div className="p-3 rounded-xl bg-amber-900/10 border border-amber-900/20 text-amber-900 flex items-center justify-between gap-2">
+                <div className="min-w-0">
+                  <span className="text-[10px] font-bold uppercase tracking-wider text-amber-800 block">{t.guide.layer6Title}</span>
                   <p className="font-bold text-xs">{t.guide.layer6Sub}</p>
                 </div>
-                <span className="text-xs font-bold">1-2%</span>
+                <span className="text-xs font-bold shrink-0">1-2%</span>
               </div>
 
             </div>
 
             {/* Practical Advice Beside Diagram */}
-            <div className="lg:col-span-6 space-y-4">
+            <div className="lg:col-span-6 min-w-0 space-y-4">
               <h4 className="text-lg font-bold text-slate-900 font-heading">
                 {t.guide.keyPointsTitle}
               </h4>

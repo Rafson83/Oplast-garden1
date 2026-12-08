@@ -4,7 +4,8 @@ import {
   Calculator, 
   Store,
   Send,
-  MapPin 
+  MapPin,
+  Lock
 } from 'lucide-react';
 import { useShop } from '../context/ShopContext';
 import { useLanguage } from '../context/LanguageContext';
@@ -17,11 +18,14 @@ export const CalculatorModal: React.FC = () => {
     isCalculatorOpen, 
     setIsCalculatorOpen, 
     isB2BMode, 
+    partnerUser,
+    setIsLoginModalOpen,
     setIsInquiryOpen,
     setInquiryPreselectedProduct,
     setCurrentView,
     setPartnerProductFilter
   } = useShop();
+  const canViewPrices = Boolean(partnerUser);
   const { language, t } = useLanguage();
 
   // Mode: direct m2 or length x width
@@ -473,19 +477,41 @@ export const CalculatorModal: React.FC = () => {
                 )}
               </div>
 
-              {/* Price Estimate: Shown Only in B2B Mode; Hidden in Retail (No Imposed Margins) */}
+              {/* Price Estimate: Shown Only for Authenticated B2B Users; Hidden for Logged-Out Users */}
               {isB2BMode ? (
-                <div className="p-4 bg-white rounded-xl border border-emerald-300/90 shadow-xs">
-                  <div className="flex justify-between items-baseline">
-                    <span className="text-xs text-slate-600 font-medium">{t.calculator.totalCostEst} (Hurt):</span>
-                    <span className="text-xl font-extrabold text-emerald-700 font-heading">
-                      {calculations.totalEstimateNetto.toFixed(2)} zł netto
-                    </span>
+                canViewPrices ? (
+                  <div className="p-4 bg-white rounded-xl border border-emerald-300/90 shadow-xs">
+                    <div className="flex justify-between items-baseline">
+                      <span className="text-xs text-slate-600 font-medium">{t.calculator.totalCostEst} (Hurt):</span>
+                      <span className="text-xl font-extrabold text-emerald-700 font-heading">
+                        {calculations.totalEstimateNetto.toFixed(2)} zł netto
+                      </span>
+                    </div>
+                    <p className="text-[11px] text-slate-500 mt-1">
+                      {t.calculator.vatNoticeB2B}
+                    </p>
                   </div>
-                  <p className="text-[11px] text-slate-500 mt-1">
-                    {t.calculator.vatNoticeB2B}
-                  </p>
-                </div>
+                ) : (
+                  <div className="p-4 bg-slate-100 rounded-xl border border-slate-200 space-y-2">
+                    <div className="flex items-center gap-2 text-xs font-bold text-slate-900">
+                      <Lock className="w-4 h-4 text-emerald-700 shrink-0" />
+                      <span>{t.catalog.pricesLoginTitle}</span>
+                    </div>
+                    <p className="text-xs text-slate-600 leading-relaxed">
+                      {t.catalog.pricesLoginDesc}
+                    </p>
+                    <button
+                      type="button"
+                      onClick={() => {
+                        setIsCalculatorOpen(false);
+                        setIsLoginModalOpen(true);
+                      }}
+                      className="inline-flex items-center gap-1.5 text-xs font-bold text-emerald-700 hover:text-emerald-900 underline underline-offset-2 cursor-pointer"
+                    >
+                      <span>{t.catalog.pricesLoginBtn}</span>
+                    </button>
+                  </div>
+                )
               ) : (
                 <div className="p-4 bg-emerald-50/70 rounded-xl border border-emerald-200/80 space-y-1">
                   <div className="flex items-center justify-between">

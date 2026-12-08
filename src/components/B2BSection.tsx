@@ -18,7 +18,7 @@ export const B2BSection: React.FC = () => {
   const { t } = useLanguage();
 
   return (
-    <section id="b2b" className="py-20 bg-gradient-to-b from-slate-50 via-white to-emerald-50/40 text-slate-900 border-b border-slate-200/80 relative overflow-hidden">
+    <section id="b2b" className="py-20 bg-gradient-to-b from-slate-50 via-white to-emerald-50/40 text-slate-900 border-b border-slate-200/80 relative overflow-hidden scroll-mt-24">
       {/* Visual background accents */}
       <div className="absolute inset-0 opacity-20 bg-[radial-gradient(#10b981_1px,transparent_1px)] [background-size:24px_24px] pointer-events-none" />
       <div className="absolute -bottom-24 -right-24 w-96 h-96 bg-emerald-100/60 rounded-full blur-3xl pointer-events-none" />
